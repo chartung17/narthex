@@ -1,0 +1,31 @@
+/* Shared styles for every extension page (new tab, settings). */
+
+:root {
+  color-scheme: light dark;
+  /* The accent will follow the day's liturgical color once Phase 2 lands. */
+  --narthex-accent: #7a5c2e;
+  --narthex-bg: #faf7f0;
+  --narthex-text: #1f1b16;
+  --narthex-muted: #5c554b;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --narthex-accent: #d9b77a;
+    --narthex-bg: #1c1a17;
+    --narthex-text: #f1ece2;
+    --narthex-muted: #b5ad9f;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--narthex-bg);
+  color: var(--narthex-text);
+}
+
+a {
+  color: var(--narthex-accent);
+}

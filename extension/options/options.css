@@ -1,0 +1,16 @@
+.options {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.options h1 {
+  color: var(--narthex-accent);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: normal;
+}
+
+.options__version {
+  color: var(--narthex-muted);
+  font-size: 0.9rem;
+}
