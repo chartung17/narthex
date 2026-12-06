@@ -80,6 +80,10 @@ web-ext-config.mjs    web-ext settings (source dir, artifacts dir)
   `toISOString()`, which is UTC.
 - **Pages** use vanilla DOM APIs, no frameworks. No inline scripts or inline
   event handlers (Manifest V3's content security policy blocks them).
+- **Typography:** one system serif stack everywhere, `var(--narthex-font)` in
+  `styles/base.css` (Iowan Old Style / Palatino Linotype). Don't add other
+  font families, font files or web fonts (loading them from a CDN would also
+  leak a request on every new tab). Don't set titles in all capitals.
 
 ## Liturgical calendar
 

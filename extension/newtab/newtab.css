@@ -18,7 +18,6 @@
 .newtab__title {
   margin: 0.25rem 0 1rem;
   color: var(--narthex-accent);
-  font-family: Georgia, "Times New Roman", serif;
   font-size: 3rem;
   font-weight: normal;
 }

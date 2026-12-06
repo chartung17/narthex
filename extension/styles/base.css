@@ -7,7 +7,11 @@
   --narthex-bg: #faf7f0;
   --narthex-text: #1f1b16;
   --narthex-muted: #5c554b;
-  font-family: system-ui, sans-serif;
+  /* System fonts only, so no font files ship with the extension:
+     Iowan Old Style (macOS), Palatino Linotype (Windows),
+     URW Palladio L / P052 (Linux, with Ghostscript fonts). */
+  --narthex-font: 'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif;
+  font-family: var(--narthex-font);
   line-height: 1.5;
 }
 
@@ -24,6 +28,14 @@ body {
   margin: 0;
   background: var(--narthex-bg);
   color: var(--narthex-text);
+}
+
+/* Form controls don't inherit the page font by default. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 a {
