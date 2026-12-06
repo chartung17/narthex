@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint extension (web-ext / AMO rules)
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      # Run the tests again in time zones on both sides of UTC to catch
+      # local-vs-UTC date bugs.
+      - name: Unit tests (UTC-10)
+        run: npm test
+        env:
+          TZ: Pacific/Honolulu
+
+      - name: Unit tests (UTC+13/14)
+        run: npm test
+        env:
+          TZ: Pacific/Kiritimati
+
+      - name: Build package
+        run: npm run build
