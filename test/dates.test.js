@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { localDateKey, nextLocalMidnight } from '../extension/lib/dates.js';
+import {
+  addDays,
+  daysBetween,
+  localDateKey,
+  nextLocalMidnight,
+  parseDateKey,
+  sameLocalDate,
+} from '../extension/lib/dates.js';
 
 test('localDateKey formats the local calendar date with zero padding', () => {
   assert.equal(localDateKey(new Date(2026, 0, 5, 9, 30)), '2026-01-05');
@@ -28,4 +35,31 @@ test('nextLocalMidnight at exactly midnight moves to the next day', () => {
 test('nextLocalMidnight rolls over months and years', () => {
   assert.equal(localDateKey(nextLocalMidnight(new Date(2026, 1, 28, 12))), '2026-03-01');
   assert.equal(localDateKey(nextLocalMidnight(new Date(2026, 11, 31, 12))), '2027-01-01');
+});
+
+test('addDays shifts local dates cleanly across months, leap days, and negative offsets', () => {
+  assert.equal(localDateKey(addDays(new Date(2024, 1, 28), 1)), '2024-02-29');
+  assert.equal(localDateKey(addDays(new Date(2024, 1, 28), 2)), '2024-03-01');
+  assert.equal(localDateKey(addDays(new Date(2026, 3, 5), -46)), '2026-02-18');
+});
+
+test('daysBetween returns signed calendar day difference', () => {
+  assert.equal(daysBetween(new Date(2026, 2, 1), new Date(2026, 2, 15)), 14);
+  assert.equal(daysBetween(new Date(2026, 2, 15), new Date(2026, 2, 1)), -14);
+  assert.equal(daysBetween(new Date(2026, 2, 1, 23, 59), new Date(2026, 2, 2, 0, 1)), 1);
+});
+
+test('sameLocalDate compares local calendar dates regardless of time of day', () => {
+  assert.equal(sameLocalDate(new Date(2026, 11, 6, 0, 0), new Date(2026, 11, 6, 23, 59)), true);
+  assert.equal(sameLocalDate(new Date(2026, 11, 6, 23, 59), new Date(2026, 11, 7, 0, 0)), false);
+});
+
+test('parseDateKey parses YYYY-MM-DD as local midnight and rejects invalid keys', () => {
+  const parsed = parseDateKey('2026-12-06');
+  assert.equal(localDateKey(parsed), '2026-12-06');
+  assert.equal(parsed.getHours(), 0);
+
+  assert.throws(() => parseDateKey('2026-2-6'), RangeError);
+  assert.throws(() => parseDateKey('2026-02-30'), RangeError);
+  assert.throws(() => parseDateKey('not-a-date'), RangeError);
 });

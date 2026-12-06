@@ -11,10 +11,27 @@
 <body>
   <main class="options">
     <h1>Narthex Settings</h1>
-    <p>
-      There is nothing to configure yet. Settings for your country, theming
-      and reminders will appear here as those features are added.
-    </p>
+
+    <section class="options__section" aria-labelledby="calendar-heading">
+      <h2 id="calendar-heading">Liturgical calendar</h2>
+      <div class="options__field">
+        <label class="options__label" for="nation">Calendar / Nation</label>
+        <select
+          class="options__select"
+          id="nation"
+          name="nation"
+          aria-describedby="nation-hint"
+        ></select>
+        <p class="options__hint" id="nation-hint">
+          Choose your country's liturgical calendar, or use the General Roman
+          Calendar. Saints and celebrations are fetched once a year from the
+          Liturgical Calendar API and cached locally; seasons and liturgical
+          colors still work offline.
+        </p>
+      </div>
+      <p class="options__status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
     <p class="options__version" id="version"></p>
   </main>
 </body>
