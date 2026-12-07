@@ -383,8 +383,22 @@ export function resolveLiturgicalDay(date = new Date(), cachedCalendar = null, o
     color = primary.colors[0];
   }
 
+  // LitCal API assigns grade >= 6 to solemnities and also to privileged
+  // Sundays/Passion days; exclude penitential/Passion/ordinary Sundays so
+  // festive solemnity styling (e.g., optional gold, GIRM §346g) applies only
+  // to true festive solemnities.
+  const NON_FESTIVE_HIGH_GRADE =
+    /^(Advent\d|Lent\d|OrdSunday\d+|Easter[2-7]|PalmSunday|GoodFriday|AshWednesday|HolySaturday|AllSouls)$/;
+  const isSolemnity =
+    primary.grade >= 6 &&
+    color !== COLORS.VIOLET &&
+    color !== COLORS.ROSE &&
+    color !== COLORS.BLACK &&
+    !NON_FESTIVE_HIGH_GRADE.test(primary.key);
+
   return {
     ...offline,
+    isSolemnity,
     color,
     name: primary.name || offline.name,
     celebrations,

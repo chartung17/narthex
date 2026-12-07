@@ -20,7 +20,7 @@ ones before it.
   offline. Fetch the saints and celebrations for the user's nation from the
   [Liturgical Calendar API](https://litcal.johnromanodorazio.com) and cache
   them once a year. Add a nation setting.
-- [ ] **2. Liturgical theming.** Browser colors follow the day's liturgical
+- [x] **2. Liturgical theming.** Browser colors follow the day's liturgical
   color (violet, white, red, green, and rose on Gaudete and Laetare Sundays),
   updating at local midnight. Optional gold for solemnities and black for All
   Souls. Readable text on every color, and an off switch.

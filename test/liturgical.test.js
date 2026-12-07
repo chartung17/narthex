@@ -199,10 +199,19 @@ test('getLiturgicalDay returns accurate seasons, weeks, and colors across 2026',
   assert.equal(gaudete.week, 3);
   assert.equal(gaudete.color, COLORS.ROSE);
 
-  // Christmas Day (Dec 25, 2026) -> white
+  // Christmas Day (Dec 25, 2026) -> white, solemnity
   const xmas = getLiturgicalDay(new Date(2026, 11, 25));
   assert.equal(xmas.season, SEASONS.CHRISTMAS);
   assert.equal(xmas.color, COLORS.WHITE);
+  assert.equal(xmas.isSolemnity, true);
+
+  // Non-solemnity days
+  assert.equal(ash.isSolemnity, false);
+  assert.equal(gaudete.isSolemnity, false);
+  assert.equal(afterPentecost.isSolemnity, false);
+  assert.equal(easter.isSolemnity, true);
+  assert.equal(pentecost.isSolemnity, true);
+  assert.equal(ctk.isSolemnity, true);
 });
 
 test('getLiturgicalDay numbers Ordinary Time Week 1 accurately when Baptism is on Monday', () => {

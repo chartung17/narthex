@@ -560,13 +560,52 @@ export function getLiturgicalDay(date = new Date(), options = {}) {
     }
   }
 
+  const dateKey = localDateKey(localDay);
+  const monthDay = dateKey.slice(5);
+  // Fixed solemnities of the General Roman Calendar (UNLYC Table of Liturgical
+  // Days, §3): Jan 1, Mar 19, Mar 25, Jun 24, Jun 29, Aug 15, Nov 1, Dec 8, Dec 25.
+  // Excludes Holy Week and Easter Octave where solemnities are transferred.
+  const FIXED_SOLEMNITY_DATES = new Set([
+    '01-01',
+    '03-19',
+    '03-25',
+    '06-24',
+    '06-29',
+    '08-15',
+    '11-01',
+    '12-08',
+    '12-25',
+  ]);
+  const inHolyWeekOrEasterOctave =
+    daysBetween(b.palmSunday, localDay) >= 0 &&
+    daysBetween(localDay, addDays(b.easter, 7)) > 0;
+
+  const isMoveableSolemnity =
+    sameLocalDate(localDay, b.epiphany) ||
+    sameLocalDate(localDay, b.easter) ||
+    sameLocalDate(localDay, b.ascension) ||
+    sameLocalDate(localDay, b.pentecost) ||
+    sameLocalDate(localDay, b.trinitySunday) ||
+    sameLocalDate(localDay, b.corpusChristi) ||
+    sameLocalDate(localDay, b.sacredHeart) ||
+    sameLocalDate(localDay, b.christTheKing);
+
+  const isSolemnity =
+    isMoveableSolemnity ||
+    (!inHolyWeekOrEasterOctave &&
+      !isSunday &&
+      FIXED_SOLEMNITY_DATES.has(monthDay)) ||
+    monthDay === '01-01' ||
+    monthDay === '12-25';
+
   return {
-    dateKey: localDateKey(localDay),
+    dateKey,
     season,
     seasonName: SEASON_NAMES[season],
     week,
     dayOfWeek: dow,
     isSunday,
+    isSolemnity,
     color,
     name,
     liturgicalYear: cycles.liturgicalYear,

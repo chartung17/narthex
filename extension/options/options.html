@@ -32,6 +32,47 @@
       <p class="options__status" id="status" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="options__section" aria-labelledby="theming-heading">
+      <h2 id="theming-heading">Liturgical theming</h2>
+
+      <div class="options__checks">
+        <label class="options__check">
+          <input type="checkbox" id="theme-enabled" name="themeEnabled">
+          <span>
+            <strong>Color browser to match the liturgical day</strong>
+            <span class="options__hint">
+              Updates Firefox's toolbar and tabs automatically at local midnight
+              (violet, white, red, green, and rose on Gaudete and Laetare Sundays).
+            </span>
+          </span>
+        </label>
+
+        <label class="options__check options__check--sub">
+          <input type="checkbox" id="gold-on-solemnities" name="goldOnSolemnities">
+          <span>
+            Use gold on solemnities
+            <span class="options__hint">
+              Replaces the festive color with gold on solemnities such as
+              Christmas, Easter, Epiphany, and All Saints.
+            </span>
+          </span>
+        </label>
+
+        <label class="options__check options__check--sub">
+          <input type="checkbox" id="black-on-all-souls" name="blackOnAllSouls">
+          <span>
+            Use black on All Souls' Day (November 2)
+            <span class="options__hint">
+              Uses traditional black in place of violet for the Commemoration of
+              All the Faithful Departed.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <p class="options__preview" id="theme-preview" role="status" aria-live="polite"></p>
+    </section>
+
     <p class="options__version" id="version"></p>
   </main>
 </body>
