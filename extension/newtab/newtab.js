@@ -70,7 +70,6 @@ const celebrationEl = document.getElementById('celebration');
 const rankEl = document.getElementById('rank');
 const commemorationsEl = document.getElementById('commemorations');
 const celebrationLinksEl = document.getElementById('celebration-links');
-const seasonArtEl = document.getElementById('season-art');
 const seasonArtCaptionEl = document.getElementById('season-art-caption');
 
 const lookupForm = document.getElementById('lookup-form');
@@ -373,10 +372,10 @@ async function render(now = new Date()) {
     commemorationsEl.hidden = true;
   }
 
-  // Seasonal public-domain sacred art.
+  // Seasonal public-domain sacred art as full-bleed background image.
   const artwork = getSeasonalArtwork(day.season);
-  seasonArtEl.src = artwork.src;
-  seasonArtEl.alt = artwork.alt;
+  const artUrl = browser.runtime.getURL(artwork.src.replace(/^\.\.\//, ''));
+  document.documentElement.style.setProperty('--narthex-art-url', `url("${artUrl}")`);
   seasonArtCaptionEl.textContent = artwork.caption;
 
   // Saint of the day (366-day calendar) + public-domain excerpt (when available) + info links.

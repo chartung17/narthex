@@ -8,49 +8,50 @@
   <link rel="stylesheet" href="newtab.css">
   <script type="module" src="newtab.js"></script>
 </head>
-<body>
+<body class="newtab-body">
   <main class="newtab">
-    <header class="newtab__hero">
+    <header class="newtab__panel newtab__hero">
       <div class="newtab__hero-text">
-        <p class="newtab__date" id="today"></p>
-        <p class="newtab__season" id="season"></p>
+        <div class="newtab__hero-meta">
+          <p class="newtab__date" id="today"></p>
+          <p class="newtab__season" id="season"></p>
+        </div>
         <h1 class="newtab__title" id="celebration"></h1>
         <p class="newtab__rank" id="rank" hidden></p>
         <ul class="newtab__commemorations" id="commemorations" hidden></ul>
         <div class="newtab__celebration-links" id="celebration-links" hidden></div>
       </div>
-      <figure class="newtab__art-figure">
-        <img class="newtab__art-img" id="season-art" alt="">
-        <figcaption class="newtab__art-caption" id="season-art-caption"></figcaption>
-      </figure>
+
+      <div class="newtab__hero-aside">
+        <section class="newtab__lookup" aria-label="Catholic reference lookup">
+          <form class="newtab__lookup-form" id="lookup-form">
+            <label class="newtab__sr-only" for="lookup-input">Catholic reference lookup</label>
+            <input
+              class="newtab__lookup-input"
+              id="lookup-input"
+              type="search"
+              placeholder="Look up ccc 1234, jn 3:16, cic 1251, na <topic>, vat <topic>…"
+              autocomplete="off"
+            >
+            <button class="newtab__action-btn" type="submit">Look up</button>
+          </form>
+          <div class="newtab__lookup-result" id="lookup-result" hidden>
+            <div class="newtab__lookup-result-header">
+              <strong id="lookup-result-ref"></strong>
+              <div class="newtab__lookup-result-actions">
+                <a class="newtab__inline-link" id="lookup-result-external" rel="noopener noreferrer">Open full chapter</a>
+                <button class="newtab__text-btn" id="lookup-result-close" type="button">Close</button>
+              </div>
+            </div>
+            <p class="newtab__lookup-result-text" id="lookup-result-text"></p>
+          </div>
+        </section>
+        <p class="newtab__art-caption" id="season-art-caption"></p>
+      </div>
     </header>
 
-    <section class="newtab__lookup" aria-label="Catholic reference lookup">
-      <form class="newtab__lookup-form" id="lookup-form">
-        <label class="newtab__sr-only" for="lookup-input">Catholic reference lookup</label>
-        <input
-          class="newtab__lookup-input"
-          id="lookup-input"
-          type="search"
-          placeholder="Look up ccc 1234, jn 3:16, cic 1251, na <topic>, vat <topic>…"
-          autocomplete="off"
-        >
-        <button class="newtab__action-btn" type="submit">Look up</button>
-      </form>
-      <div class="newtab__lookup-result" id="lookup-result" hidden>
-        <div class="newtab__lookup-result-header">
-          <strong id="lookup-result-ref"></strong>
-          <div class="newtab__lookup-result-actions">
-            <a class="newtab__inline-link" id="lookup-result-external" rel="noopener noreferrer">Open full chapter</a>
-            <button class="newtab__text-btn" id="lookup-result-close" type="button">Close</button>
-          </div>
-        </div>
-        <p class="newtab__lookup-result-text" id="lookup-result-text"></p>
-      </div>
-    </section>
-
     <div class="newtab__editorial-grid">
-      <section class="newtab__card newtab__saint" aria-labelledby="saint-heading">
+      <section class="newtab__panel newtab__saint" aria-labelledby="saint-heading">
         <p class="newtab__eyebrow" id="saint-eyebrow">Saint of the day</p>
         <h2 class="newtab__saint-name" id="saint-heading"></h2>
         <p class="newtab__meta" id="saint-title" hidden></p>
@@ -63,43 +64,13 @@
       </section>
 
       <div class="newtab__column">
-        <section class="newtab__card" aria-labelledby="verse-heading">
+        <section class="newtab__panel" aria-labelledby="verse-heading">
           <p class="newtab__eyebrow" id="verse-heading">Scripture · Douay-Rheims</p>
           <blockquote class="newtab__verse" id="daily-verse-text"></blockquote>
           <p class="newtab__meta" id="daily-verse-ref"></p>
         </section>
 
-        <section class="newtab__card" aria-labelledby="liturgy-heading">
-          <h2 class="newtab__heading" id="liturgy-heading">Today’s liturgy</h2>
-          <div class="newtab__liturgy-list">
-            <div class="newtab__liturgy-item">
-              <div>
-                <a class="newtab__primary-link" id="readings-link" rel="noopener noreferrer"></a>
-                <p class="newtab__meta" id="readings-meta"></p>
-                <p class="newtab__meta" id="readings-citations" hidden></p>
-              </div>
-            </div>
-
-            <div class="newtab__liturgy-item">
-              <div>
-                <a class="newtab__primary-link" id="hours-current-link" rel="noopener noreferrer">
-                  Liturgy of the Hours (DivineOffice.org)
-                </a>
-                <p class="newtab__meta" id="hours-current-note"></p>
-                <div class="newtab__hours-row" id="hours-all-links" hidden></div>
-              </div>
-            </div>
-
-            <div class="newtab__liturgy-item newtab__liturgy-item--mass">
-              <button class="newtab__action-btn" id="find-mass-btn" type="button">
-                Find Mass &amp; Confession
-              </button>
-              <span class="newtab__meta" id="massfinder-note" role="status" aria-live="polite"></span>
-            </div>
-          </div>
-        </section>
-
-        <details class="newtab__prayer" id="seasonal-prayer">
+        <details class="newtab__panel newtab__prayer" id="seasonal-prayer">
           <summary class="newtab__prayer-summary">
             <span id="prayer-title">The Angelus</span>
             <span class="newtab__meta" id="prayer-subtitle"></span>
@@ -107,19 +78,49 @@
           <div class="newtab__prayer-body" id="prayer-lines"></div>
         </details>
       </div>
+
+      <section class="newtab__panel" aria-labelledby="liturgy-heading">
+        <h2 class="newtab__heading" id="liturgy-heading">Today’s liturgy</h2>
+        <div class="newtab__liturgy-list">
+          <div class="newtab__liturgy-item">
+            <div>
+              <a class="newtab__primary-link" id="readings-link" rel="noopener noreferrer"></a>
+              <p class="newtab__meta" id="readings-meta"></p>
+              <p class="newtab__meta" id="readings-citations" hidden></p>
+            </div>
+          </div>
+
+          <div class="newtab__liturgy-item">
+            <div>
+              <a class="newtab__primary-link" id="hours-current-link" rel="noopener noreferrer">
+                Liturgy of the Hours (DivineOffice.org)
+              </a>
+              <p class="newtab__meta" id="hours-current-note"></p>
+              <div class="newtab__hours-row" id="hours-all-links" hidden></div>
+            </div>
+          </div>
+
+          <div class="newtab__liturgy-item newtab__liturgy-item--mass">
+            <button class="newtab__action-btn" id="find-mass-btn" type="button">
+              Find Mass &amp; Confession
+            </button>
+            <span class="newtab__meta" id="massfinder-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <section class="newtab__section" id="upcoming-section" aria-labelledby="upcoming-heading" hidden>
+    <section class="newtab__panel newtab__section" id="upcoming-section" aria-labelledby="upcoming-heading" hidden>
       <h2 class="newtab__heading" id="upcoming-heading">Upcoming this week</h2>
       <ul class="newtab__upcoming-list" id="upcoming-list"></ul>
     </section>
 
-    <section class="newtab__section" id="novenas-section" aria-labelledby="novenas-heading" hidden>
+    <section class="newtab__panel newtab__section" id="novenas-section" aria-labelledby="novenas-heading" hidden>
       <h2 class="newtab__heading" id="novenas-heading">Active novenas</h2>
       <ul class="newtab__novenas-list" id="novenas-list"></ul>
     </section>
 
-    <footer class="newtab__footer">
+    <footer class="newtab__panel newtab__footer">
       <span class="newtab__calendar-info" id="calendar-info"></span>
       <button class="newtab__settings-btn" id="open-settings" type="button">
         Settings
