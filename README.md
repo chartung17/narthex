@@ -65,10 +65,9 @@ Settings are stored in your browser.
 The **Mass and confession finder** has an optional, off-by-default setting to
 use your approximate location (declared as an optional `locationInfo`
 data-collection permission and optional `geolocation` permission). If you turn
-it on and click **Find Mass & Confession**, Narthex reads your position once,
-rounds the latitude and longitude to two decimal places (about 1 km) before
-opening `masstimes.org`, and never stores your coordinates or sends them
-anywhere else. You can turn it off at any time in Narthex Settings or Firefox's
+it on and click **Find Mass & Confession**, Narthex opens `masstimes.org` with
+your approximate location and never stores your location or sends it anywhere
+else. You can turn it off at any time in Narthex Settings or Firefox's
 `about:addons` page.
 
 ## Development

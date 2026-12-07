@@ -171,7 +171,7 @@ async function render(now = new Date()) {
     .catch(() => false);
   massFinderNoteEl.textContent =
     settings.massFinderLocation && hasLocationPerm
-      ? 'Uses your approximate location (rounded to ~1 km) on masstimes.org.'
+      ? 'Uses your approximate location on masstimes.org.'
       : 'Opens masstimes.org (enable approximate location in Settings for nearby results).';
 
   // Footer calendar label.

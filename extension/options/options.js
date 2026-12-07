@@ -187,7 +187,7 @@ massFinderLocationInput.addEventListener('change', async () => {
       if (granted) {
         await browser.storage.sync.set({ massFinderLocation: true });
         massFinderStatusEl.textContent =
-          'Enabled. Location will be rounded to ~1 km only when you open the Mass finder.';
+          'Enabled. Your approximate location will be used only when you open the Mass finder.';
       } else {
         massFinderLocationInput.checked = false;
         await browser.storage.sync.set({ massFinderLocation: false });

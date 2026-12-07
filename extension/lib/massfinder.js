@@ -11,9 +11,9 @@ export const MASSTIMES_HOME_URL = 'https://masstimes.org/';
 
 /**
  * Number of decimal places to keep when rounding coordinates before sending
- * them to masstimes.org (2 decimal places ≈ 1.1 km / 0.7 mi precision).
+ * them to masstimes.org (3 decimal places ≈ 110 m precision).
  */
-export const LOCATION_DECIMALS = 2;
+export const LOCATION_DECIMALS = 3;
 
 /**
  * Rounds a coordinate value to `decimals` decimal places, normalizing -0 to 0.
@@ -73,7 +73,7 @@ export function roundLocation(coords, decimals = LOCATION_DECIMALS) {
  * Builds the masstimes.org URL for nearby Mass and confession times.
  * When `coords` is null/undefined, returns `MASSTIMES_HOME_URL`.
  * Otherwise rounds coordinates to `decimals` decimal places before building
- * the map query URL so precise location never leaves the device.
+ * the map query URL so exact location never leaves the device.
  *
  * @param {{ latitude: number, longitude: number } | null | undefined} [coords]
  * @param {number} [decimals=LOCATION_DECIMALS]
@@ -86,5 +86,5 @@ export function buildMassTimesUrl(coords, decimals = LOCATION_DECIMALS) {
   const { latitude, longitude } = roundLocation(coords, decimals);
   const lat = latitude.toFixed(decimals);
   const lng = longitude.toFixed(decimals);
-  return `https://masstimes.org/map?lat=${lat}&lng=${lng}&sortDistance`;
+  return `https://masstimes.org/map?lat=${lat}&lng=${lng}`;
 }
