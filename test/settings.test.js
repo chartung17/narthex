@@ -35,6 +35,9 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
     fastingNoticesEnabled: false,
     holyDayNoticesEnabled: false,
     bibleHoverEnabled: false,
+    lentModeEnabled: false,
+    lentAllowSundays: true,
+    lentSites: [],
   });
   assert.deepEqual(
     normalizeSettings({
@@ -49,6 +52,9 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
       fastingNoticesEnabled: true,
       holyDayNoticesEnabled: true,
       bibleHoverEnabled: true,
+      lentModeEnabled: true,
+      lentAllowSundays: false,
+      lentSites: ['www.reddit.com', 'x.com'],
     }),
     {
       nation: GENERAL_NATION,
@@ -62,6 +68,9 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
       fastingNoticesEnabled: true,
       holyDayNoticesEnabled: true,
       bibleHoverEnabled: true,
+      lentModeEnabled: true,
+      lentAllowSundays: false,
+      lentSites: ['reddit.com', 'x.com'],
     },
   );
 });
