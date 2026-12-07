@@ -128,7 +128,9 @@ test('rosaryMysteries returns the daily mysteries (Rosarium Virginis Mariae §38
   ];
   for (let i = 0; i < 7; i += 1) {
     const day = new Date(2026, 11, 6 + i);
-    assert.equal(rosaryMysteries(day).key, expected[i]);
+    const mysteries = rosaryMysteries(day);
+    assert.equal(mysteries.key, expected[i]);
+    assert.equal(mysteries.decades.length, 5);
   }
 });
 

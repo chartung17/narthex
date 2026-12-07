@@ -1,29 +1,191 @@
 .newtab {
   min-height: 100vh;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 3rem 1.75rem 2rem;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  padding: 2rem;
-  box-sizing: border-box;
+  gap: 2.25rem;
+}
+
+.newtab__header {
   text-align: center;
 }
 
 .newtab__date {
   margin: 0;
   color: var(--narthex-muted);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+}
+
+.newtab__season {
+  margin: 0.45rem 0 0;
+  color: var(--narthex-muted);
+  font-size: 0.98rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.newtab__swatch {
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--narthex-text) 35%, transparent);
+}
+
+.newtab__obligation {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--narthex-accent);
+  color: var(--narthex-accent);
+  font-size: 0.85rem;
 }
 
 .newtab__title {
-  margin: 0.25rem 0 1rem;
+  margin: 0.75rem 0 0;
   color: var(--narthex-accent);
-  font-size: 3rem;
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
   font-weight: normal;
+  line-height: 1.2;
 }
 
-.newtab__note {
-  max-width: 32rem;
-  margin: 0;
+.newtab__rank {
+  margin: 0.45rem 0 0;
   color: var(--narthex-muted);
+  font-style: italic;
+  font-size: 1.02rem;
+}
+
+.newtab__commemorations {
+  list-style: none;
+  margin: 0.85rem auto 0;
+  padding: 0;
+  max-width: 34rem;
+  color: var(--narthex-muted);
+  font-size: 0.96rem;
+}
+
+.newtab__commemorations li + li {
+  margin-top: 0.25rem;
+}
+
+.newtab__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+}
+
+.newtab__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.newtab__heading {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: normal;
+  color: var(--narthex-muted);
+}
+
+.newtab__card-body {
+  margin: 0;
+}
+
+.newtab__primary-link {
+  font-size: 1.2rem;
+  text-underline-offset: 0.2em;
+}
+
+.newtab__primary-link:focus-visible,
+.newtab__hours-link:focus-visible,
+.newtab__settings-btn:focus-visible {
+  outline: 2px solid var(--narthex-accent);
+  outline-offset: 3px;
+  border-radius: 0.2rem;
+}
+
+.newtab__meta {
+  margin: 0.15rem 0 0;
+  color: var(--narthex-muted);
+  font-size: 0.92rem;
+}
+
+.newtab__rosary-title {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--narthex-text);
+}
+
+.newtab__decades {
+  margin: 0.25rem 0 0;
+  padding-left: 1.3rem;
+  color: var(--narthex-muted);
+  font-size: 0.94rem;
+}
+
+.newtab__decades li + li {
+  margin-top: 0.18rem;
+}
+
+.newtab__hours {
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+}
+
+.newtab__hours-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.25rem;
+}
+
+.newtab__hours-link {
+  text-underline-offset: 0.2em;
+}
+
+.newtab__footer {
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 20%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--narthex-muted);
+  font-size: 0.9rem;
+}
+
+.newtab__settings-btn {
+  padding: 0.25rem 0.65rem;
+  color: var(--narthex-muted);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 40%, transparent);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.newtab__settings-btn:hover {
+  color: var(--narthex-accent);
+  border-color: var(--narthex-accent);
+}
+
+@media (max-width: 38rem) {
+  .newtab {
+    padding: 2rem 1.25rem 1.5rem;
+  }
+
+  .newtab__grid {
+    grid-template-columns: 1fr;
+  }
 }

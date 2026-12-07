@@ -24,7 +24,7 @@ ones before it.
   color (violet, white, red, green, and rose on Gaudete and Laetare Sundays),
   updating at local midnight. Optional gold for solemnities and black for All
   Souls. Readable text on every color, and an off switch.
-- [ ] **3. New tab page.** Today's celebration and season, the saint of the
+- [x] **3. New tab page.** Today's celebration and season, the saint of the
   day, a link to the day's readings (USCCB in the United States, Universalis
   elsewhere), the Rosary mysteries of the day, and Liturgy of the Hours links.
   **First public release (v0.1).**

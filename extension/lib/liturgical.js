@@ -341,27 +341,78 @@ export function liturgicalCycles(date = new Date()) {
   return { liturgicalYear, sundayCycle, weekdayCycle };
 }
 
+const ROSARY_SETS = Object.freeze({
+  joyful: Object.freeze({
+    key: 'joyful',
+    name: 'Joyful Mysteries',
+    decades: Object.freeze([
+      'The Annunciation',
+      'The Visitation',
+      'The Nativity',
+      'The Presentation in the Temple',
+      'The Finding in the Temple',
+    ]),
+  }),
+  sorrowful: Object.freeze({
+    key: 'sorrowful',
+    name: 'Sorrowful Mysteries',
+    decades: Object.freeze([
+      'The Agony in the Garden',
+      'The Scourging at the Pillar',
+      'The Crowning with Thorns',
+      'The Carrying of the Cross',
+      'The Crucifixion',
+    ]),
+  }),
+  glorious: Object.freeze({
+    key: 'glorious',
+    name: 'Glorious Mysteries',
+    decades: Object.freeze([
+      'The Resurrection',
+      'The Ascension',
+      'The Descent of the Holy Spirit',
+      'The Assumption',
+      'The Coronation of Mary',
+    ]),
+  }),
+  luminous: Object.freeze({
+    key: 'luminous',
+    name: 'Luminous Mysteries',
+    decades: Object.freeze([
+      'The Baptism in the Jordan',
+      'The Wedding at Cana',
+      'The Proclamation of the Kingdom',
+      'The Transfiguration',
+      'The Institution of the Eucharist',
+    ]),
+  }),
+});
+
 /**
  * Returns the traditional Mysteries of the Rosary for the day of the week,
  * following Pope St. John Paul II, *Rosarium Virginis Mariae* §38 (2002).
  *
  * @param {Date} [date=new Date()]
- * @returns {{ key: 'joyful'|'sorrowful'|'glorious'|'luminous', name: string }}
+ * @returns {{
+ *   key: 'joyful'|'sorrowful'|'glorious'|'luminous',
+ *   name: string,
+ *   decades: readonly string[],
+ * }}
  */
 export function rosaryMysteries(date = new Date()) {
   switch (date.getDay()) {
     case 1:
     case 6:
-      return { key: 'joyful', name: 'Joyful Mysteries' };
+      return ROSARY_SETS.joyful;
     case 2:
     case 5:
-      return { key: 'sorrowful', name: 'Sorrowful Mysteries' };
+      return ROSARY_SETS.sorrowful;
     case 4:
-      return { key: 'luminous', name: 'Luminous Mysteries' };
+      return ROSARY_SETS.luminous;
     case 0:
     case 3:
     default:
-      return { key: 'glorious', name: 'Glorious Mysteries' };
+      return ROSARY_SETS.glorious;
   }
 }
 
