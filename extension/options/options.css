@@ -100,6 +100,50 @@
   border: 1px solid color-mix(in srgb, var(--narthex-text) 35%, transparent);
 }
 
+.options__times {
+  margin: 0 0 0.25rem 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.options__times:disabled {
+  opacity: 0.6;
+}
+
+.options__times-legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  color: var(--narthex-muted);
+  font-size: 0.9rem;
+}
+
+.options__times-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.options__time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--narthex-muted);
+}
+
+.options__time-input {
+  padding: 0.3rem 0.45rem;
+  color: var(--narthex-text);
+  background: var(--narthex-bg);
+  border: 1px solid var(--narthex-muted);
+  border-radius: 0.25rem;
+}
+
+.options__time-input:focus-visible {
+  outline: 2px solid var(--narthex-accent);
+  outline-offset: 2px;
+}
+
 .options__version {
   margin-top: 2rem;
   color: var(--narthex-muted);

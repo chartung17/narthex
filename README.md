@@ -31,7 +31,7 @@ ones before it.
 - [x] **4. Mass and confession finder.** Optional, opt-in use of your location
   (rounded before use) to open nearby Mass and confession times on
   masstimes.org.
-- [ ] **5. Reminders and notices.** Angelus (Regina Caeli during Eastertide)
+- [x] **5. Reminders and notices.** Angelus (Regina Caeli during Eastertide)
   at times you choose, an optional 3 p.m. Divine Mercy reminder, and notices
   for days of fasting and abstinence and holy days of obligation, following
   your nation's rules.

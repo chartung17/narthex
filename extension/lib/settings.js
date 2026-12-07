@@ -10,12 +10,61 @@
 export const GENERAL_NATION = 'GENERAL';
 
 /**
+ * Default local times (24-hour "HH:MM") for Angelus / Regina Caeli reminders.
+ *
+ * @type {readonly string[]}
+ */
+export const DEFAULT_ANGELUS_TIMES = Object.freeze(['06:00', '12:00', '18:00']);
+
+/**
  * Built-in list of national calendars supported by the Liturgical Calendar API,
  * used when offline or before the live list has been fetched.
  *
  * @type {readonly string[]}
  */
 export const FALLBACK_NATIONS = Object.freeze(['CA', 'HR', 'IT', 'NL', 'US']);
+
+/**
+ * Parses a 24-hour "HH:MM" string into `{ hours, minutes }`, or returns `null`
+ * if invalid.
+ *
+ * @param {unknown} value
+ * @returns {{ hours: number, minutes: number } | null}
+ */
+export function parseTimeOfDay(value) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  return {
+    hours: Number(match[1]),
+    minutes: Number(match[2]),
+  };
+}
+
+/**
+ * Validates, deduplicates, and sorts a list of "HH:MM" time strings.
+ *
+ * @param {unknown} values
+ * @returns {string[]}
+ */
+export function normalizeTimeList(values) {
+  if (!Array.isArray(values)) {
+    return [...DEFAULT_ANGELUS_TIMES];
+  }
+  const seen = new Set();
+  for (const item of values) {
+    const parsed = parseTimeOfDay(item);
+    if (parsed) {
+      const formatted = `${String(parsed.hours).padStart(2, '0')}:${String(parsed.minutes).padStart(2, '0')}`;
+      seen.add(formatted);
+    }
+  }
+  return [...seen].sort();
+}
 
 /**
  * Default user settings.
@@ -26,6 +75,11 @@ export const FALLBACK_NATIONS = Object.freeze(['CA', 'HR', 'IT', 'NL', 'US']);
  *   goldOnSolemnities: boolean,
  *   blackOnAllSouls: boolean,
  *   massFinderLocation: boolean,
+ *   angelusEnabled: boolean,
+ *   angelusTimes: readonly string[],
+ *   divineMercyEnabled: boolean,
+ *   fastingNoticesEnabled: boolean,
+ *   holyDayNoticesEnabled: boolean,
  * }>}
  */
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -34,6 +88,11 @@ export const DEFAULT_SETTINGS = Object.freeze({
   goldOnSolemnities: false,
   blackOnAllSouls: false,
   massFinderLocation: false,
+  angelusEnabled: false,
+  angelusTimes: DEFAULT_ANGELUS_TIMES,
+  divineMercyEnabled: false,
+  fastingNoticesEnabled: false,
+  holyDayNoticesEnabled: false,
 });
 
 /**
@@ -67,6 +126,11 @@ export function normalizeNation(value) {
  *   goldOnSolemnities: boolean,
  *   blackOnAllSouls: boolean,
  *   massFinderLocation: boolean,
+ *   angelusEnabled: boolean,
+ *   angelusTimes: string[],
+ *   divineMercyEnabled: boolean,
+ *   fastingNoticesEnabled: boolean,
+ *   holyDayNoticesEnabled: boolean,
  * }}
  */
 export function normalizeSettings(raw) {
@@ -89,6 +153,23 @@ export function normalizeSettings(raw) {
       typeof source.massFinderLocation === 'boolean'
         ? source.massFinderLocation
         : DEFAULT_SETTINGS.massFinderLocation,
+    angelusEnabled:
+      typeof source.angelusEnabled === 'boolean'
+        ? source.angelusEnabled
+        : DEFAULT_SETTINGS.angelusEnabled,
+    angelusTimes: normalizeTimeList(source.angelusTimes),
+    divineMercyEnabled:
+      typeof source.divineMercyEnabled === 'boolean'
+        ? source.divineMercyEnabled
+        : DEFAULT_SETTINGS.divineMercyEnabled,
+    fastingNoticesEnabled:
+      typeof source.fastingNoticesEnabled === 'boolean'
+        ? source.fastingNoticesEnabled
+        : DEFAULT_SETTINGS.fastingNoticesEnabled,
+    holyDayNoticesEnabled:
+      typeof source.holyDayNoticesEnabled === 'boolean'
+        ? source.holyDayNoticesEnabled
+        : DEFAULT_SETTINGS.holyDayNoticesEnabled,
   };
 }
 

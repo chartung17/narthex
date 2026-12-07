@@ -98,6 +98,75 @@
       <p class="options__status" id="massfinder-status" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="options__section" aria-labelledby="reminders-heading">
+      <h2 id="reminders-heading">Reminders and notices</h2>
+
+      <div class="options__checks">
+        <label class="options__check">
+          <input type="checkbox" id="angelus-enabled" name="angelusEnabled">
+          <span>
+            <strong>Angelus reminder (Regina Caeli during Easter Time)</strong>
+            <span class="options__hint">
+              Sends a gentle reminder at the local times you choose. Leave a
+              time blank to skip it.
+            </span>
+          </span>
+        </label>
+
+        <fieldset class="options__times" id="angelus-times-group">
+          <legend class="options__times-legend">Angelus times</legend>
+          <div class="options__times-row">
+            <label class="options__time-field">
+              <span>First</span>
+              <input class="options__time-input" type="time" id="angelus-time-1">
+            </label>
+            <label class="options__time-field">
+              <span>Second</span>
+              <input class="options__time-input" type="time" id="angelus-time-2">
+            </label>
+            <label class="options__time-field">
+              <span>Third</span>
+              <input class="options__time-input" type="time" id="angelus-time-3">
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="options__check">
+          <input type="checkbox" id="divine-mercy-enabled" name="divineMercyEnabled">
+          <span>
+            <strong>3:00 p.m. Divine Mercy reminder</strong>
+            <span class="options__hint">
+              Optional daily reminder at the Hour of Great Mercy (3:00 p.m. local time).
+            </span>
+          </span>
+        </label>
+
+        <label class="options__check">
+          <input type="checkbox" id="fasting-notices-enabled" name="fastingNoticesEnabled">
+          <span>
+            <strong>Days of fasting and abstinence notices</strong>
+            <span class="options__hint">
+              Notifies you once a day on Ash Wednesday, Good Friday, and Fridays
+              of abstinence or penance, following your selected calendar.
+            </span>
+          </span>
+        </label>
+
+        <label class="options__check">
+          <input type="checkbox" id="holy-day-notices-enabled" name="holyDayNoticesEnabled">
+          <span>
+            <strong>Holy days of obligation notices</strong>
+            <span class="options__hint">
+              Notifies you once a day on holy days of obligation for your
+              selected nation.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <p class="options__status" id="reminders-status" role="status" aria-live="polite"></p>
+    </section>
+
     <p class="options__version" id="version"></p>
   </main>
 </body>
