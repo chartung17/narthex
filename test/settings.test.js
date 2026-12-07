@@ -29,6 +29,11 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
     goldOnSolemnities: false,
     blackOnAllSouls: false,
     massFinderLocation: false,
+    angelusEnabled: false,
+    angelusTimes: ['06:00', '12:00', '18:00'],
+    divineMercyEnabled: false,
+    fastingNoticesEnabled: false,
+    holyDayNoticesEnabled: false,
   });
   assert.deepEqual(
     normalizeSettings({
@@ -37,6 +42,11 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
       goldOnSolemnities: true,
       blackOnAllSouls: true,
       massFinderLocation: true,
+      angelusEnabled: true,
+      angelusTimes: ['18:00', '12:00'],
+      divineMercyEnabled: true,
+      fastingNoticesEnabled: true,
+      holyDayNoticesEnabled: true,
     }),
     {
       nation: GENERAL_NATION,
@@ -44,6 +54,11 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
       goldOnSolemnities: true,
       blackOnAllSouls: true,
       massFinderLocation: true,
+      angelusEnabled: true,
+      angelusTimes: ['12:00', '18:00'],
+      divineMercyEnabled: true,
+      fastingNoticesEnabled: true,
+      holyDayNoticesEnabled: true,
     },
   );
 });

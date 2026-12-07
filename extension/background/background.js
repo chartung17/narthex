@@ -5,7 +5,7 @@
 // browser.storage and re-read it when an event arrives. Register every event
 // listener synchronously at the top level so Firefox can wake the script for it.
 
-import { nextLocalMidnight } from '../lib/dates.js';
+import { localDateKey, nextLocalMidnight } from '../lib/dates.js';
 import {
   CACHE_KEY_PREFIX,
   NATIONS_CACHE_KEY,
@@ -16,10 +16,20 @@ import {
   resolveLiturgicalDay,
 } from '../lib/litcal.js';
 import { liturgicalCycles } from '../lib/liturgical.js';
+import {
+  DIVINE_MERCY_TIME,
+  buildAngelusNotification,
+  buildDailyNotices,
+  buildDivineMercyNotification,
+  nextLocalOccurrence,
+} from '../lib/reminders.js';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings.js';
 import { buildFirefoxTheme, resolveThemeColor } from '../lib/theme.js';
 
 const MIDNIGHT_ALARM = 'narthex-midnight';
+const ANGELUS_ALARM_PREFIX = 'narthex-angelus:';
+const DIVINE_MERCY_ALARM = 'narthex-divine-mercy';
+const LAST_NOTICE_DATE_KEY = 'narthex:lastNoticeDate';
 
 /**
  * Reads and normalizes user settings from browser.storage.sync.
@@ -32,15 +42,108 @@ async function readSettings() {
 }
 
 /**
+ * Resolves today's liturgical day using cached API data when available, or the
+ * offline engine otherwise.
+ *
+ * @param {ReturnType<typeof normalizeSettings>} settings
+ * @param {Date} [now=new Date()]
+ * @returns {Promise<ReturnType<typeof resolveLiturgicalDay>>}
+ */
+async function getTodayLiturgicalDay(settings, now = new Date()) {
+  const { liturgicalYear } = liturgicalCycles(now);
+  const key = calendarCacheKey(liturgicalYear, settings.nation);
+  const stored = await browser.storage.local.get(key);
+  const cached = isCacheValidFor(stored[key], liturgicalYear, settings.nation)
+    ? stored[key]
+    : null;
+  return resolveLiturgicalDay(now, cached, { nation: settings.nation });
+}
+
+/**
  * Schedules the next local-midnight alarm so the browser theme updates at
- * local midnight and liturgical-year rollovers (plus offline retries) happen
- * automatically without polling.
+ * local midnight and liturgical-year rollovers (plus offline retries and daily
+ * notices) happen automatically without polling.
  *
  * @returns {Promise<void>}
  */
 async function scheduleMidnightAlarm() {
   const when = nextLocalMidnight().getTime();
   await browser.alarms.create(MIDNIGHT_ALARM, { when });
+}
+
+/**
+ * Synchronizes Angelus / Regina Caeli and Divine Mercy alarms with the user's
+ * current reminder settings.
+ *
+ * @returns {Promise<void>}
+ */
+async function syncReminderAlarms() {
+  const settings = await readSettings();
+  const existing = await browser.alarms.getAll();
+  const toClear = existing.filter(
+    (alarm) =>
+      alarm.name.startsWith(ANGELUS_ALARM_PREFIX) ||
+      alarm.name === DIVINE_MERCY_ALARM,
+  );
+  await Promise.all(toClear.map((alarm) => browser.alarms.clear(alarm.name)));
+
+  const now = new Date();
+  if (settings.angelusEnabled) {
+    for (const time of settings.angelusTimes) {
+      const when = nextLocalOccurrence(time, now).getTime();
+      await browser.alarms.create(`${ANGELUS_ALARM_PREFIX}${time}`, { when });
+    }
+  }
+
+  if (settings.divineMercyEnabled) {
+    const when = nextLocalOccurrence(DIVINE_MERCY_TIME, now).getTime();
+    await browser.alarms.create(DIVINE_MERCY_ALARM, { when });
+  }
+}
+
+/**
+ * Displays a browser notification with the Narthex icon.
+ *
+ * @param {string} id
+ * @param {string} title
+ * @param {string} message
+ * @returns {Promise<void>}
+ */
+async function showNotification(id, title, message) {
+  await browser.notifications.create(id, {
+    type: 'basic',
+    iconUrl: browser.runtime.getURL('icons/narthex.svg'),
+    title,
+    message,
+  });
+}
+
+/**
+ * Shows today's fasting/abstinence and holy-day-of-obligation notices if
+ * enabled and not already shown for the current local date.
+ *
+ * @returns {Promise<void>}
+ */
+async function maybeSendDailyNotices() {
+  const settings = await readSettings();
+  if (!settings.fastingNoticesEnabled && !settings.holyDayNoticesEnabled) {
+    return;
+  }
+
+  const now = new Date();
+  const todayKey = localDateKey(now);
+  const stored = await browser.storage.local.get(LAST_NOTICE_DATE_KEY);
+  if (stored[LAST_NOTICE_DATE_KEY] === todayKey) {
+    return;
+  }
+
+  const day = await getTodayLiturgicalDay(settings, now);
+  const notices = buildDailyNotices(day, settings.nation, settings);
+
+  await browser.storage.local.set({ [LAST_NOTICE_DATE_KEY]: todayKey });
+  for (const notice of notices) {
+    await showNotification(notice.id, notice.title, notice.message);
+  }
 }
 
 /**
@@ -73,15 +176,7 @@ async function pruneOldYearCaches(currentLiturgicalYear) {
  */
 async function applyCurrentTheme() {
   const settings = await readSettings();
-  const now = new Date();
-  const { liturgicalYear } = liturgicalCycles(now);
-  const key = calendarCacheKey(liturgicalYear, settings.nation);
-  const stored = await browser.storage.local.get(key);
-  const cached = isCacheValidFor(stored[key], liturgicalYear, settings.nation)
-    ? stored[key]
-    : null;
-
-  const day = resolveLiturgicalDay(now, cached, { nation: settings.nation });
+  const day = await getTodayLiturgicalDay(settings);
   const themeColor = resolveThemeColor(day, settings);
 
   if (themeColor === null) {
@@ -148,20 +243,56 @@ async function ensureCalendarCached({ force = false } = {}) {
 browser.runtime.onInstalled.addListener(({ reason }) => {
   console.info(`Narthex installed (${reason}).`);
   scheduleMidnightAlarm();
+  syncReminderAlarms();
   applyCurrentTheme();
-  ensureCalendarCached();
+  ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
 
 browser.runtime.onStartup.addListener(() => {
   scheduleMidnightAlarm();
+  syncReminderAlarms();
   applyCurrentTheme();
-  ensureCalendarCached();
+  ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
 
-browser.alarms.onAlarm.addListener((alarm) => {
+browser.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === MIDNIGHT_ALARM) {
-    scheduleMidnightAlarm();
-    ensureCalendarCached();
+    await scheduleMidnightAlarm();
+    await ensureCalendarCached();
+    await syncReminderAlarms();
+    await maybeSendDailyNotices();
+    return;
+  }
+
+  if (alarm.name.startsWith(ANGELUS_ALARM_PREFIX)) {
+    const time = alarm.name.slice(ANGELUS_ALARM_PREFIX.length);
+    const settings = await readSettings();
+    if (settings.angelusEnabled && settings.angelusTimes.includes(time)) {
+      const day = await getTodayLiturgicalDay(settings);
+      const notice = buildAngelusNotification(day);
+      await showNotification(
+        `${ANGELUS_ALARM_PREFIX}${localDateKey()}:${time}`,
+        notice.title,
+        notice.message,
+      );
+      const when = nextLocalOccurrence(time).getTime();
+      await browser.alarms.create(alarm.name, { when });
+    }
+    return;
+  }
+
+  if (alarm.name === DIVINE_MERCY_ALARM) {
+    const settings = await readSettings();
+    if (settings.divineMercyEnabled) {
+      const notice = buildDivineMercyNotification();
+      await showNotification(
+        `${DIVINE_MERCY_ALARM}:${localDateKey()}`,
+        notice.title,
+        notice.message,
+      );
+      const when = nextLocalOccurrence(DIVINE_MERCY_TIME).getTime();
+      await browser.alarms.create(DIVINE_MERCY_ALARM, { when });
+    }
   }
 });
 
@@ -177,6 +308,13 @@ browser.storage.onChanged.addListener((changes, areaName) => {
     changes.blackOnAllSouls
   ) {
     applyCurrentTheme();
+  }
+
+  if (changes.angelusEnabled || changes.angelusTimes || changes.divineMercyEnabled) {
+    syncReminderAlarms();
+  }
+  if (changes.fastingNoticesEnabled || changes.holyDayNoticesEnabled) {
+    maybeSendDailyNotices();
   }
 });
 

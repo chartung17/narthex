@@ -17,6 +17,10 @@ import {
   buildMassTimesUrl,
 } from '../lib/massfinder.js';
 import {
+  getPenitentialObservance,
+  isHolyDayOfObligation,
+} from '../lib/reminders.js';
+import {
   DEFAULT_SETTINGS,
   formatNationLabel,
   normalizeSettings,
@@ -105,10 +109,19 @@ async function render(now = new Date()) {
   const colorLabel = THEME_COLOR_NAMES[displayColor] || displayColor;
   seasonEl.append(swatch, `${day.seasonName} · ${colorLabel}`);
 
-  if (day.holyDayOfObligation) {
+  if (isHolyDayOfObligation(day, settings.nation)) {
     const badge = document.createElement('span');
     badge.className = 'newtab__obligation';
     badge.textContent = 'Holy Day of Obligation';
+    seasonEl.append(badge);
+  }
+
+  const observance = getPenitentialObservance(day, settings.nation);
+  if (observance) {
+    const badge = document.createElement('span');
+    badge.className = 'newtab__obligation';
+    badge.textContent = observance.label;
+    badge.title = observance.description;
     seasonEl.append(badge);
   }
 

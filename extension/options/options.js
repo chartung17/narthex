@@ -8,6 +8,7 @@ import {
   formatNationLabel,
   normalizeNation,
   normalizeSettings,
+  normalizeTimeList,
 } from '../lib/settings.js';
 import { PALETTES, THEME_COLOR_NAMES, getPageAccent } from '../lib/theme.js';
 
@@ -19,6 +20,17 @@ const blackOnAllSoulsInput = document.getElementById('black-on-all-souls');
 const themePreviewEl = document.getElementById('theme-preview');
 const massFinderLocationInput = document.getElementById('mass-finder-location');
 const massFinderStatusEl = document.getElementById('massfinder-status');
+const angelusEnabledInput = document.getElementById('angelus-enabled');
+const angelusTimesGroup = document.getElementById('angelus-times-group');
+const angelusTimeInputs = [
+  document.getElementById('angelus-time-1'),
+  document.getElementById('angelus-time-2'),
+  document.getElementById('angelus-time-3'),
+];
+const divineMercyEnabledInput = document.getElementById('divine-mercy-enabled');
+const fastingNoticesEnabledInput = document.getElementById('fasting-notices-enabled');
+const holyDayNoticesEnabledInput = document.getElementById('holy-day-notices-enabled');
+const remindersStatusEl = document.getElementById('reminders-status');
 const versionEl = document.getElementById('version');
 
 const LOCATION_PERMISSION = {
@@ -143,6 +155,15 @@ async function init() {
 
   massFinderLocationInput.checked = settings.massFinderLocation && hasLocationPerm;
 
+  angelusEnabledInput.checked = settings.angelusEnabled;
+  angelusTimeInputs.forEach((input, index) => {
+    input.value = settings.angelusTimes[index] || '';
+  });
+  angelusTimesGroup.disabled = !settings.angelusEnabled;
+  divineMercyEnabledInput.checked = settings.divineMercyEnabled;
+  fastingNoticesEnabledInput.checked = settings.fastingNoticesEnabled;
+  holyDayNoticesEnabledInput.checked = settings.holyDayNoticesEnabled;
+
   await refreshThemePreview();
 }
 
@@ -211,5 +232,28 @@ massFinderLocationInput.addEventListener('change', async () => {
       'Disabled. Location permission removed; the Mass finder will open masstimes.org without your location.';
   }
 });
+
+async function handleReminderSettingChange() {
+  angelusTimesGroup.disabled = !angelusEnabledInput.checked;
+  const angelusTimes = normalizeTimeList(
+    angelusTimeInputs.map((input) => input.value).filter(Boolean),
+  );
+  await browser.storage.sync.set({
+    angelusEnabled: angelusEnabledInput.checked,
+    angelusTimes,
+    divineMercyEnabled: divineMercyEnabledInput.checked,
+    fastingNoticesEnabled: fastingNoticesEnabledInput.checked,
+    holyDayNoticesEnabled: holyDayNoticesEnabledInput.checked,
+  });
+  remindersStatusEl.textContent = 'Saved reminder settings.';
+}
+
+angelusEnabledInput.addEventListener('change', handleReminderSettingChange);
+for (const input of angelusTimeInputs) {
+  input.addEventListener('change', handleReminderSettingChange);
+}
+divineMercyEnabledInput.addEventListener('change', handleReminderSettingChange);
+fastingNoticesEnabledInput.addEventListener('change', handleReminderSettingChange);
+holyDayNoticesEnabledInput.addEventListener('change', handleReminderSettingChange);
 
 init();
