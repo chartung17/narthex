@@ -35,7 +35,7 @@ ones before it.
   at times you choose, an optional 3 p.m. Divine Mercy reminder, and notices
   for days of fasting and abstinence and holy days of obligation, following
   your nation's rules.
-- [ ] **6. Address-bar lookups.** One keyword for quick references, for
+- [x] **6. Address-bar lookups.** One keyword for quick references, for
   example `nx ccc 1234` (Catechism paragraph), `nx jn 3:16` (Bible verse), and
   lookups for canon law, New Advent and vatican.va.
 - [ ] **7. Bible-reference hover.** Hover over a Bible reference on any page
