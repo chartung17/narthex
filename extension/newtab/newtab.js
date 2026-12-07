@@ -5,12 +5,13 @@
 
 import { findBibleReferences } from '../lib/bible.js';
 import {
-  getDailyVerseRef,
+  extractMassGospelRef,
   getSeasonalArtwork,
   getSeasonalPrayer,
   getUpcomingFeasts,
 } from '../lib/devotions.js';
 import {
+  DIVINE_OFFICE_URL,
   currentCanonicalHour,
   dailyReadingsLink,
   saintInfoLinks,
@@ -77,16 +78,20 @@ const saintEyebrowEl = document.getElementById('saint-eyebrow');
 const saintHeadingEl = document.getElementById('saint-heading');
 const saintTitleEl = document.getElementById('saint-title');
 const saintSummaryEl = document.getElementById('saint-summary');
+const saintQuoteBoxEl = document.getElementById('saint-quote-box');
 const saintQuoteEl = document.getElementById('saint-quote');
 const saintWorkEl = document.getElementById('saint-work');
 const saintLinksEl = document.getElementById('saint-links');
 
+const verseHeadingEl = document.getElementById('verse-heading');
 const dailyVerseTextEl = document.getElementById('daily-verse-text');
 const dailyVerseRefEl = document.getElementById('daily-verse-ref');
 
 const readingsLinkEl = document.getElementById('readings-link');
 const readingsMetaEl = document.getElementById('readings-meta');
+const readingsCitationsEl = document.getElementById('readings-citations');
 const hoursCurrentLinkEl = document.getElementById('hours-current-link');
+const hoursCurrentNoteEl = document.getElementById('hours-current-note');
 const findMassBtn = document.getElementById('find-mass-btn');
 const massFinderNoteEl = document.getElementById('massfinder-note');
 
@@ -145,27 +150,62 @@ function appendReferenceLinks(container, links, prefix = '') {
 }
 
 /**
- * Renders the daily Scripture verse from the bundled Douay-Rheims Bible.
+ * Loads the bundled 366-day saints calendar JSON (`extension/data/saints.json`).
  *
- * @param {Date} now
+ * @returns {Promise<Record<string, { name: string, summary: string, wikipedia?: string }> | null>}
  */
-async function renderDailyVerse(now) {
-  const ref = getDailyVerseRef(now);
-  dailyVerseRefEl.textContent = ref.label;
+async function loadSaintsCalendar() {
   try {
-    const passage = await browser.runtime.sendMessage({
-      type: 'lookup-bible',
-      ref,
-    });
-    if (passage && Array.isArray(passage.verses) && passage.verses.length > 0) {
-      const joined = passage.verses.map((v) => v.text).join(' ');
-      dailyVerseTextEl.textContent = `“${joined}”`;
+    const res = await fetch(browser.runtime.getURL('data/saints.json'));
+    if (!res.ok) {
+      return null;
+    }
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Renders today's Mass Gospel from the bundled Douay-Rheims Bible when
+ * available from the Liturgical Calendar API, or falls back to a verse drawn
+ * across the full Gospels and Psalms of the bundled Douay-Rheims Bible.
+ *
+ * @param {ReturnType<typeof resolveLiturgicalDay>} day
+ */
+async function renderDailyScripture(day) {
+  const gospelRef = extractMassGospelRef(day);
+  if (gospelRef) {
+    try {
+      const passage = await browser.runtime.sendMessage({
+        type: 'lookup-bible',
+        ref: gospelRef,
+      });
+      if (passage && Array.isArray(passage.verses) && passage.verses.length > 0) {
+        verseHeadingEl.textContent = 'Today’s Gospel · Douay-Rheims';
+        const text = passage.verses.map((v) => v.text).join(' ');
+        dailyVerseTextEl.textContent = passage.truncated ? `“${text}…”` : `“${text}”`;
+        dailyVerseRefEl.textContent = gospelRef.rawCitation;
+        return;
+      }
+    } catch {
+      // Fall through to full-Bible verse selection.
+    }
+  }
+
+  verseHeadingEl.textContent = 'Scripture · Douay-Rheims';
+  try {
+    const pick = await browser.runtime.sendMessage({ type: 'pick-daily-scripture' });
+    if (pick && pick.text) {
+      dailyVerseTextEl.textContent = `“${pick.text}”`;
+      dailyVerseRefEl.textContent = pick.reference;
       return;
     }
   } catch {
     // Fall back gracefully if the background script is still waking.
   }
-  dailyVerseTextEl.textContent = `Read ${ref.label} in the Douay-Rheims Bible.`;
+  dailyVerseTextEl.textContent = 'Open today’s Mass readings below to read the Scriptures of the day.';
+  dailyVerseRefEl.textContent = '';
 }
 
 /**
@@ -175,7 +215,10 @@ async function renderDailyVerse(now) {
  * @param {Date} now
  */
 async function render(now = new Date()) {
-  const storedSettings = await browser.storage.sync.get(DEFAULT_SETTINGS);
+  const [storedSettings, saintsCalendar] = await Promise.all([
+    browser.storage.sync.get(DEFAULT_SETTINGS),
+    loadSaintsCalendar(),
+  ]);
   const settings = normalizeSettings(storedSettings);
 
   const { liturgicalYear } = liturgicalCycles(now);
@@ -255,16 +298,29 @@ async function render(now = new Date()) {
   seasonArtEl.alt = artwork.alt;
   seasonArtCaptionEl.textContent = artwork.caption;
 
-  // Saint of the day + public-domain excerpt + info links.
-  const saintInfo = getSaintOfTheDay(now, day);
-  saintEyebrowEl.textContent = saintInfo.isTodayFeast
-    ? 'Saint of the day'
-    : 'From the treasury of the saints';
+  // Saint of the day (366-day calendar) + public-domain excerpt (when available) + info links.
+  const saintInfo = getSaintOfTheDay(now, day, saintsCalendar);
+  saintEyebrowEl.textContent = 'Saint of the day';
   saintHeadingEl.textContent = saintInfo.profile.name;
-  saintTitleEl.textContent = saintInfo.profile.title;
+
+  if (saintInfo.profile.title) {
+    saintTitleEl.textContent = saintInfo.profile.title;
+    saintTitleEl.hidden = false;
+  } else {
+    saintTitleEl.hidden = true;
+  }
+
   saintSummaryEl.textContent = saintInfo.profile.summary;
-  saintQuoteEl.textContent = `“${saintInfo.profile.quote}”`;
-  saintWorkEl.textContent = `— ${saintInfo.profile.work}`;
+
+  if (saintInfo.profile.quote) {
+    saintQuoteEl.textContent = `“${saintInfo.profile.quote}”`;
+    saintWorkEl.textContent = saintInfo.profile.work
+      ? `— ${saintInfo.profile.work}`
+      : '';
+    saintQuoteBoxEl.hidden = false;
+  } else {
+    saintQuoteBoxEl.hidden = true;
+  }
 
   saintLinksEl.replaceChildren();
   appendReferenceLinks(saintLinksEl, saintInfo.links, 'Read more:');
@@ -287,19 +343,33 @@ async function render(now = new Date()) {
     celebrationLinksEl.hidden = true;
   }
 
-  // Daily Scripture verse (Douay-Rheims).
-  await renderDailyVerse(now);
+  // Daily Scripture (today's Mass Gospel when available from LitCal, else full Douay-Rheims).
+  await renderDailyScripture(day);
 
-  // Daily Mass readings link.
+  // Daily Mass readings link & citations.
   const readings = dailyReadingsLink(now, settings.nation);
   readingsLinkEl.href = readings.url;
   readingsLinkEl.textContent = `${readings.label} (${readings.source})`;
   readingsMetaEl.textContent = `Sunday Cycle ${day.sundayCycle} · Weekday Cycle ${day.weekdayCycle}`;
 
+  const citationParts = [
+    day.readings?.firstReading,
+    day.readings?.responsorialPsalm,
+    day.readings?.secondReading,
+    day.readings?.gospel,
+  ].filter(Boolean);
+  if (citationParts.length > 0) {
+    readingsCitationsEl.textContent = citationParts.join(' · ');
+    readingsCitationsEl.hidden = false;
+  } else {
+    readingsCitationsEl.hidden = true;
+  }
+
   // Liturgy of the Hours on DivineOffice.org.
   const hour = currentCanonicalHour(now);
-  hoursCurrentLinkEl.href = hour.url;
-  hoursCurrentLinkEl.textContent = `${hour.name} (${hour.latinName})`;
+  hoursCurrentLinkEl.href = DIVINE_OFFICE_URL;
+  hoursCurrentLinkEl.textContent = 'Liturgy of the Hours (DivineOffice.org)';
+  hoursCurrentNoteEl.textContent = `Current hour: ${hour.name} (${hour.latinName})`;
 
   // Mass & confession finder note.
   const hasLocationPerm = await browser.permissions

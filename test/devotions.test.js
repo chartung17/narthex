@@ -4,12 +4,12 @@ import { describe, it } from 'node:test';
 
 import { lookupPassage } from '../extension/lib/bible.js';
 import {
-  DAILY_VERSE_REFS,
   SEASONAL_ARTWORK,
-  getDailyVerseRef,
+  extractMassGospelRef,
   getSeasonalArtwork,
   getSeasonalPrayer,
   getUpcomingFeasts,
+  pickScriptureVerseFromBible,
 } from '../extension/lib/devotions.js';
 import { SEASONS } from '../extension/lib/liturgical.js';
 
@@ -30,23 +30,35 @@ describe('getSeasonalArtwork', () => {
   });
 });
 
-describe('DAILY_VERSE_REFS and getDailyVerseRef', () => {
-  it('every curated daily verse resolves cleanly in the bundled Douay-Rheims Bible', () => {
-    assert.ok(DAILY_VERSE_REFS.length >= 30);
-    for (const ref of DAILY_VERSE_REFS) {
-      const passage = lookupPassage(draData, ref);
-      assert.ok(passage, `Expected ${ref.label} to resolve in dra.json`);
-      assert.ok(
-        passage.verses.length >= 1,
-        `Expected at least 1 verse for ${ref.label}`,
-      );
-    }
+describe('extractMassGospelRef and pickScriptureVerseFromBible', () => {
+  it('extracts today Mass Gospel from LitCal readings and resolves in dra.json', () => {
+    const ref = extractMassGospelRef({
+      readings: { gospel: 'Matthew 24:37-44' },
+    });
+    assert.ok(ref);
+    assert.equal(ref.book, 'Matthew');
+    assert.equal(ref.chapter, 24);
+    assert.equal(ref.startVerse, 37);
+    assert.equal(ref.endVerse, 44);
+
+    const passage = lookupPassage(draData, ref);
+    assert.ok(passage && passage.verses.length > 0);
   });
 
-  it('returns a deterministic reference for any local date', () => {
-    const a = getDailyVerseRef(new Date(2026, 11, 6, 8, 0));
-    const b = getDailyVerseRef(new Date(2026, 11, 6, 23, 59));
+  it('returns null when readings or gospel citation is absent', () => {
+    assert.equal(extractMassGospelRef({ readings: null }), null);
+    assert.equal(extractMassGospelRef({ readings: { gospel: '' } }), null);
+  });
+
+  it('deterministically picks a verse from the full Gospels and Psalms in dra.json', () => {
+    const a = pickScriptureVerseFromBible(draData, new Date(2026, 11, 6, 8, 0));
+    const b = pickScriptureVerseFromBible(draData, new Date(2026, 11, 6, 23, 59));
+    const next = pickScriptureVerseFromBible(draData, new Date(2026, 11, 7, 8, 0));
+
+    assert.ok(a && a.text.length >= 35);
+    assert.equal(a.translation, 'Douay-Rheims');
     assert.deepEqual(a, b);
+    assert.notEqual(a.reference, next.reference);
   });
 });
 

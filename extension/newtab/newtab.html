@@ -53,9 +53,9 @@
       <section class="newtab__card newtab__saint" aria-labelledby="saint-heading">
         <p class="newtab__eyebrow" id="saint-eyebrow">Saint of the day</p>
         <h2 class="newtab__saint-name" id="saint-heading"></h2>
-        <p class="newtab__meta" id="saint-title"></p>
+        <p class="newtab__meta" id="saint-title" hidden></p>
         <p class="newtab__saint-summary" id="saint-summary"></p>
-        <blockquote class="newtab__quote">
+        <blockquote class="newtab__quote" id="saint-quote-box" hidden>
           <p id="saint-quote"></p>
           <footer class="newtab__quote-source" id="saint-work"></footer>
         </blockquote>
@@ -64,7 +64,7 @@
 
       <div class="newtab__column">
         <section class="newtab__card" aria-labelledby="verse-heading">
-          <p class="newtab__eyebrow" id="verse-heading">Daily Scripture · Douay-Rheims</p>
+          <p class="newtab__eyebrow" id="verse-heading">Scripture · Douay-Rheims</p>
           <blockquote class="newtab__verse" id="daily-verse-text"></blockquote>
           <p class="newtab__meta" id="daily-verse-ref"></p>
         </section>
@@ -76,13 +76,16 @@
               <div>
                 <a class="newtab__primary-link" id="readings-link" rel="noopener noreferrer"></a>
                 <p class="newtab__meta" id="readings-meta"></p>
+                <p class="newtab__meta" id="readings-citations" hidden></p>
               </div>
             </div>
 
             <div class="newtab__liturgy-item">
               <div>
-                <a class="newtab__primary-link" id="hours-current-link" rel="noopener noreferrer"></a>
-                <p class="newtab__meta">Liturgy of the Hours on DivineOffice.org</p>
+                <a class="newtab__primary-link" id="hours-current-link" rel="noopener noreferrer">
+                  Liturgy of the Hours (DivineOffice.org)
+                </a>
+                <p class="newtab__meta" id="hours-current-note"></p>
               </div>
             </div>
 

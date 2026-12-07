@@ -7,6 +7,7 @@
 
 import { findBibleReferences, lookupPassage } from '../lib/bible.js';
 import { localDateKey, nextLocalMidnight } from '../lib/dates.js';
+import { pickScriptureVerseFromBible } from '../lib/devotions.js';
 import {
   LENT_RULE_ID_BASE,
   buildLentBlockingRules,
@@ -524,6 +525,9 @@ browser.runtime.onMessage.addListener((message) => {
   }
   if (message.type === 'lookup-bible' && message.ref) {
     return loadBibleData().then((data) => lookupPassage(data, message.ref));
+  }
+  if (message.type === 'pick-daily-scripture') {
+    return loadBibleData().then((data) => pickScriptureVerseFromBible(data, new Date()));
   }
   return undefined;
 });

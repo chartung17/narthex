@@ -494,20 +494,31 @@ function findProfileByName(queryName) {
 }
 
 /**
- * Resolves the Saint of the Day and public-domain excerpt for local `date`
- * and `liturgicalDay`. Always returns a saint profile and reference links—even
- * on ferial days with no saint celebrated liturgically.
+ * Resolves the Saint of the Day for local `date` and `liturgicalDay` using the
+ * complete 366-day `saintsCalendar` (`extension/data/saints.json`) enriched
+ * with verified public-domain excerpts from `SAINTS_BY_DATE`.
  *
  * @param {Date} [date=new Date()]
- * @param {{ name?: string, celebrations?: Array<{ name: string, grade: number }> }} [liturgicalDay]
+ * @param {{ name?: string, celebrations?: Array<{ name: string, grade: number }> } | null} [liturgicalDay=null]
+ * @param {Record<string, { name: string, summary: string, wikipedia?: string }> | null} [saintsCalendar=null]
  * @returns {{
- *   profile: SaintProfile,
- *   isTodayFeast: boolean,
+ *   profile: {
+ *     name: string,
+ *     title: string,
+ *     feastDay: string,
+ *     summary: string,
+ *     quote: string,
+ *     work: string,
+ *   },
  *   liturgicalSaintNames: string[],
  *   links: Array<{ label: string, url: string }>,
  * }}
  */
-export function getSaintOfTheDay(date = new Date(), liturgicalDay = null) {
+export function getSaintOfTheDay(
+  date = new Date(),
+  liturgicalDay = null,
+  saintsCalendar = null,
+) {
   const key = monthDayKey(date);
 
   // Collect any saints named in today's liturgical celebrations.
@@ -528,33 +539,73 @@ export function getSaintOfTheDay(date = new Date(), liturgicalDay = null) {
     }
   }
 
-  // 1. Exact calendar match (feast/memorial/Roman Martyrology date).
+  const calendarEntry =
+    saintsCalendar && Object.hasOwn(saintsCalendar, key)
+      ? saintsCalendar[key]
+      : null;
+
+  /**
+   * Builds reference links, preferring the direct Wikipedia article URL from
+   * `saints.json` when available.
+   *
+   * @param {string} name
+   * @param {string} [wikipediaUrl]
+   */
+  const buildLinks = (name, wikipediaUrl) => {
+    const base = saintInfoLinks(name);
+    if (wikipediaUrl) {
+      return [
+        base[0],
+        { label: 'Wikipedia', url: wikipediaUrl },
+      ].filter(Boolean);
+    }
+    return base;
+  };
+
+  // 1. Rich curated profile for this exact feast day (with public-domain quote).
   if (Object.hasOwn(SAINTS_BY_DATE, key)) {
     const profile = SAINTS_BY_DATE[key];
     return {
       profile,
-      isTodayFeast: true,
       liturgicalSaintNames,
-      links: saintInfoLinks(profile.name),
+      links: buildLinks(profile.name, calendarEntry?.wikipedia),
     };
   }
 
-  // 2. Match against a saint named in today's liturgical celebration (e.g.
-  // transferred feasts).
+  // 2. Complete 366-day Roman Martyrology / Wikidata saint entry for this exact date.
+  if (calendarEntry) {
+    // If today's calendar entry matches a saint we have a public-domain quote for,
+    // enrich it with that quote.
+    const matchedQuote = findProfileByName(calendarEntry.name);
+    const profile = {
+      name: calendarEntry.name,
+      title: matchedQuote?.title || '',
+      feastDay: key,
+      summary: calendarEntry.summary,
+      quote: matchedQuote?.quote || '',
+      work: matchedQuote?.work || '',
+    };
+    return {
+      profile,
+      liturgicalSaintNames,
+      links: buildLinks(profile.name, calendarEntry.wikipedia),
+    };
+  }
+
+  // 3. Match against a saint named in today's liturgical celebration if
+  // saintsCalendar was not supplied.
   for (const saintName of liturgicalSaintNames) {
     const matched = findProfileByName(saintName);
     if (matched) {
       return {
         profile: matched,
-        isTodayFeast: true,
         liturgicalSaintNames,
         links: saintInfoLinks(matched.name),
       };
     }
   }
 
-  // 3. Deterministic daily selection from the treasury of saints & Doctors so
-  // every ferial day still offers a saint profile and public-domain excerpt.
+  // 4. Last-resort fallback only if saints.json wasn't passed.
   const startOfYear = new Date(date.getFullYear(), 0, 1);
   const dayOfYear = Math.floor(
     (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() -
@@ -568,7 +619,6 @@ export function getSaintOfTheDay(date = new Date(), liturgicalDay = null) {
 
   return {
     profile,
-    isTodayFeast: false,
     liturgicalSaintNames,
     links: saintInfoLinks(profile.name),
   };
