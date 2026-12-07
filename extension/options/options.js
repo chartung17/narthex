@@ -31,11 +31,17 @@ const divineMercyEnabledInput = document.getElementById('divine-mercy-enabled');
 const fastingNoticesEnabledInput = document.getElementById('fasting-notices-enabled');
 const holyDayNoticesEnabledInput = document.getElementById('holy-day-notices-enabled');
 const remindersStatusEl = document.getElementById('reminders-status');
+const bibleHoverEnabledInput = document.getElementById('bible-hover-enabled');
+const bibleHoverStatusEl = document.getElementById('bible-hover-status');
 const versionEl = document.getElementById('version');
 
 const LOCATION_PERMISSION = {
   permissions: ['geolocation'],
   data_collection: ['locationInfo'],
+};
+
+const BIBLE_HOVER_ORIGINS = {
+  origins: ['<all_urls>'],
 };
 
 const { version } = browser.runtime.getManifest();
@@ -133,11 +139,13 @@ function renderNationOptions(availableCodes, selectedCode) {
 }
 
 async function init() {
-  const [storedSettings, cachedNations, hasLocationPerm] = await Promise.all([
-    browser.storage.sync.get(DEFAULT_SETTINGS),
-    browser.storage.local.get(NATIONS_CACHE_KEY),
-    browser.permissions.contains(LOCATION_PERMISSION).catch(() => false),
-  ]);
+  const [storedSettings, cachedNations, hasLocationPerm, hasBibleHoverPerm] =
+    await Promise.all([
+      browser.storage.sync.get(DEFAULT_SETTINGS),
+      browser.storage.local.get(NATIONS_CACHE_KEY),
+      browser.permissions.contains(LOCATION_PERMISSION).catch(() => false),
+      browser.permissions.contains(BIBLE_HOVER_ORIGINS).catch(() => false),
+    ]);
 
   const settings = normalizeSettings(storedSettings);
   const nationsList =
@@ -163,6 +171,8 @@ async function init() {
   divineMercyEnabledInput.checked = settings.divineMercyEnabled;
   fastingNoticesEnabledInput.checked = settings.fastingNoticesEnabled;
   holyDayNoticesEnabledInput.checked = settings.holyDayNoticesEnabled;
+
+  bibleHoverEnabledInput.checked = settings.bibleHoverEnabled && hasBibleHoverPerm;
 
   await refreshThemePreview();
 }
@@ -255,5 +265,37 @@ for (const input of angelusTimeInputs) {
 divineMercyEnabledInput.addEventListener('change', handleReminderSettingChange);
 fastingNoticesEnabledInput.addEventListener('change', handleReminderSettingChange);
 holyDayNoticesEnabledInput.addEventListener('change', handleReminderSettingChange);
+
+bibleHoverEnabledInput.addEventListener('change', async () => {
+  if (bibleHoverEnabledInput.checked) {
+    try {
+      const granted = await browser.permissions.request(BIBLE_HOVER_ORIGINS);
+      if (granted) {
+        await browser.storage.sync.set({ bibleHoverEnabled: true });
+        bibleHoverStatusEl.textContent =
+          'Enabled. Hover over Bible references on newly loaded pages to read them in the Douay-Rheims translation.';
+      } else {
+        bibleHoverEnabledInput.checked = false;
+        await browser.storage.sync.set({ bibleHoverEnabled: false });
+        bibleHoverStatusEl.textContent =
+          'Website access was not granted; Bible-reference hover remains off.';
+      }
+    } catch (err) {
+      console.warn('Narthex: could not request website access permission:', err);
+      bibleHoverEnabledInput.checked = false;
+      await browser.storage.sync.set({ bibleHoverEnabled: false });
+      bibleHoverStatusEl.textContent = 'Could not request website access permission.';
+    }
+  } else {
+    await browser.storage.sync.set({ bibleHoverEnabled: false });
+    try {
+      await browser.permissions.remove(BIBLE_HOVER_ORIGINS);
+    } catch (err) {
+      console.warn('Narthex: could not remove website access permission:', err);
+    }
+    bibleHoverStatusEl.textContent =
+      'Disabled. Website access permission removed.';
+  }
+});
 
 init();

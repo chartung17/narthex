@@ -34,6 +34,7 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
     divineMercyEnabled: false,
     fastingNoticesEnabled: false,
     holyDayNoticesEnabled: false,
+    bibleHoverEnabled: false,
   });
   assert.deepEqual(
     normalizeSettings({
@@ -47,6 +48,7 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
       divineMercyEnabled: true,
       fastingNoticesEnabled: true,
       holyDayNoticesEnabled: true,
+      bibleHoverEnabled: true,
     }),
     {
       nation: GENERAL_NATION,
@@ -59,6 +61,7 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
       divineMercyEnabled: true,
       fastingNoticesEnabled: true,
       holyDayNoticesEnabled: true,
+      bibleHoverEnabled: true,
     },
   );
 });

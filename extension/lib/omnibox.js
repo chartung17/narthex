@@ -11,7 +11,7 @@
  *
  * @type {readonly Array<{ name: string, slug: string, aliases: readonly string[] }>}
  */
-const BIBLE_BOOKS = Object.freeze([
+export const BIBLE_BOOKS = Object.freeze([
   // Old Testament (46 books, including Deuterocanonicals)
   { name: 'Genesis', slug: 'genesis', aliases: ['gen', 'gn', 'ge'] },
   { name: 'Exodus', slug: 'exodus', aliases: ['exod', 'ex', 'exo'] },

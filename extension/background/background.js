@@ -5,6 +5,7 @@
 // browser.storage and re-read it when an event arrives. Register every event
 // listener synchronously at the top level so Firefox can wake the script for it.
 
+import { findBibleReferences, lookupPassage } from '../lib/bible.js';
 import { localDateKey, nextLocalMidnight } from '../lib/dates.js';
 import {
   CACHE_KEY_PREFIX,
@@ -34,6 +35,62 @@ const MIDNIGHT_ALARM = 'narthex-midnight';
 const ANGELUS_ALARM_PREFIX = 'narthex-angelus:';
 const DIVINE_MERCY_ALARM = 'narthex-divine-mercy';
 const LAST_NOTICE_DATE_KEY = 'narthex:lastNoticeDate';
+const BIBLE_HOVER_SCRIPT_ID = 'narthex-bible-hover';
+const BIBLE_HOVER_ORIGINS = { origins: ['<all_urls>'] };
+
+/**
+ * Loads the bundled public-domain Douay-Rheims Bible JSON on demand.
+ * Re-loaded cleanly if the event page is suspended and woken later.
+ *
+ * @type {Promise<Record<string, Record<string, Record<string, string>>>> | null}
+ */
+let bibleDataPromise = null;
+
+function loadBibleData() {
+  if (!bibleDataPromise) {
+    bibleDataPromise = fetch(browser.runtime.getURL('data/dra.json'))
+      .then((res) => res.json())
+      .catch((err) => {
+        bibleDataPromise = null;
+        throw err;
+      });
+  }
+  return bibleDataPromise;
+}
+
+/**
+ * Registers or unregisters the Bible-reference hover content script so it runs
+ * only when the user has both turned the feature on and granted website access.
+ *
+ * @returns {Promise<void>}
+ */
+async function syncBibleHoverScript() {
+  const settings = await readSettings();
+  const hasOriginPerm = await browser.permissions
+    .contains(BIBLE_HOVER_ORIGINS)
+    .catch(() => false);
+  const shouldBeRegistered = settings.bibleHoverEnabled && hasOriginPerm;
+
+  const registered = await browser.scripting.getRegisteredContentScripts({
+    ids: [BIBLE_HOVER_SCRIPT_ID],
+  });
+  const isRegistered = registered.length > 0;
+
+  if (shouldBeRegistered && !isRegistered) {
+    await browser.scripting.registerContentScripts([
+      {
+        id: BIBLE_HOVER_SCRIPT_ID,
+        matches: ['<all_urls>'],
+        js: ['content/bible-hover.js'],
+        runAt: 'document_idle',
+      },
+    ]);
+  } else if (!shouldBeRegistered && isRegistered) {
+    await browser.scripting.unregisterContentScripts({
+      ids: [BIBLE_HOVER_SCRIPT_ID],
+    });
+  }
+}
 
 /**
  * Reads and normalizes user settings from browser.storage.sync.
@@ -248,6 +305,7 @@ browser.runtime.onInstalled.addListener(({ reason }) => {
   console.info(`Narthex installed (${reason}).`);
   scheduleMidnightAlarm();
   syncReminderAlarms();
+  syncBibleHoverScript();
   applyCurrentTheme();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
@@ -255,6 +313,7 @@ browser.runtime.onInstalled.addListener(({ reason }) => {
 browser.runtime.onStartup.addListener(() => {
   scheduleMidnightAlarm();
   syncReminderAlarms();
+  syncBibleHoverScript();
   applyCurrentTheme();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
@@ -320,6 +379,13 @@ browser.storage.onChanged.addListener((changes, areaName) => {
   if (changes.fastingNoticesEnabled || changes.holyDayNoticesEnabled) {
     maybeSendDailyNotices();
   }
+  if (changes.bibleHoverEnabled) {
+    syncBibleHoverScript();
+  }
+});
+
+browser.permissions.onRemoved.addListener(() => {
+  syncBibleHoverScript();
 });
 
 browser.runtime.onMessage.addListener((message) => {
@@ -331,6 +397,12 @@ browser.runtime.onMessage.addListener((message) => {
   }
   if (message.type === 'apply-theme') {
     return applyCurrentTheme();
+  }
+  if (message.type === 'find-bible-refs' && Array.isArray(message.texts)) {
+    return Promise.resolve(message.texts.map((t) => findBibleReferences(t)));
+  }
+  if (message.type === 'lookup-bible' && message.ref) {
+    return loadBibleData().then((data) => lookupPassage(data, message.ref));
   }
   return undefined;
 });

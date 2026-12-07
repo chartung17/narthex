@@ -38,7 +38,7 @@ ones before it.
 - [x] **6. Address-bar lookups.** One keyword for quick references, for
   example `nx ccc 1234` (Catechism paragraph), `nx jn 3:16` (Bible verse), and
   lookups for canon law, New Advent and vatican.va.
-- [ ] **7. Bible-reference hover.** Hover over a Bible reference on any page
+- [x] **7. Bible-reference hover.** Hover over a Bible reference on any page
   to read the passage, using the public-domain Douay-Rheims translation. Access
   to websites is requested only when you turn this feature on.
 - [ ] **8. Novena tracker.** Start a novena and get a reminder each of the
@@ -107,9 +107,14 @@ test/           Unit tests for extension/lib
 
 ## Credits
 
-Calendar data for saints and celebrations will come from the
+Calendar data for saints and celebrations comes from the
 [Liturgical Calendar API](https://github.com/Liturgical-Calendar/LiturgicalCalendarAPI)
 by Rev. John R. D'Orazio (Apache License 2.0).
+
+Bible hover passages use the public-domain Douay-Rheims Bible (1899 American
+Edition / Challoner Revision), sourced from
+[yoarikso/douayrheimsbible](https://github.com/yoarikso/douayrheimsbible)
+(MIT License); see [extension/data/SOURCE.md](extension/data/SOURCE.md).
 
 ## License
 
