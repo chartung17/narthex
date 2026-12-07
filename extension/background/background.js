@@ -7,6 +7,12 @@
 
 import { findBibleReferences, lookupPassage } from '../lib/bible.js';
 import { localDateKey, nextLocalMidnight } from '../lib/dates.js';
+import { pickScriptureVerseFromBible } from '../lib/devotions.js';
+import {
+  DIVINE_OFFICE_CACHE_KEY,
+  fetchDivineOfficeHours,
+  isDivineOfficeCacheValid,
+} from '../lib/divineoffice.js';
 import {
   LENT_RULE_ID_BASE,
   buildLentBlockingRules,
@@ -383,6 +389,34 @@ async function ensureCalendarCached({ force = false } = {}) {
   }
 }
 
+/**
+ * Ensures today's direct hour URLs from DivineOffice.org are cached in
+ * browser.storage.local (fetched at most once per local calendar day).
+ *
+ * @param {{ force?: boolean }} [options]
+ * @returns {Promise<{ ok: boolean, cached: boolean, data: any }>}
+ */
+async function ensureDivineOfficeCached({ force = false } = {}) {
+  const now = new Date();
+  const todayKey = localDateKey(now);
+
+  if (!force) {
+    const existing = await browser.storage.local.get(DIVINE_OFFICE_CACHE_KEY);
+    if (isDivineOfficeCacheValid(existing[DIVINE_OFFICE_CACHE_KEY], todayKey)) {
+      return { ok: true, cached: true, data: existing[DIVINE_OFFICE_CACHE_KEY] };
+    }
+  }
+
+  try {
+    const data = await fetchDivineOfficeHours(now);
+    await browser.storage.local.set({ [DIVINE_OFFICE_CACHE_KEY]: data });
+    return { ok: true, cached: false, data };
+  } catch (err) {
+    console.warn('Narthex: could not fetch DivineOffice.org hour links:', err);
+    return { ok: false, cached: false, data: null };
+  }
+}
+
 browser.runtime.onInstalled.addListener(({ reason }) => {
   console.info(`Narthex installed (${reason}).`);
   scheduleMidnightAlarm();
@@ -391,6 +425,7 @@ browser.runtime.onInstalled.addListener(({ reason }) => {
   syncBibleHoverScript();
   syncLentBlockingRules();
   applyCurrentTheme();
+  ensureDivineOfficeCached();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
 
@@ -401,6 +436,7 @@ browser.runtime.onStartup.addListener(() => {
   syncBibleHoverScript();
   syncLentBlockingRules();
   applyCurrentTheme();
+  ensureDivineOfficeCached();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
 
@@ -408,6 +444,7 @@ browser.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === MIDNIGHT_ALARM) {
     await scheduleMidnightAlarm();
     await ensureCalendarCached();
+    await ensureDivineOfficeCached();
     await syncReminderAlarms();
     await syncNovenaAlarms();
     await syncLentBlockingRules();
@@ -513,6 +550,9 @@ browser.runtime.onMessage.addListener((message) => {
   if (message.type === 'ensure-calendar') {
     return ensureCalendarCached({ force: Boolean(message.force) });
   }
+  if (message.type === 'ensure-divine-office') {
+    return ensureDivineOfficeCached({ force: Boolean(message.force) });
+  }
   if (message.type === 'apply-theme') {
     return applyCurrentTheme();
   }
@@ -524,6 +564,9 @@ browser.runtime.onMessage.addListener((message) => {
   }
   if (message.type === 'lookup-bible' && message.ref) {
     return loadBibleData().then((data) => lookupPassage(data, message.ref));
+  }
+  if (message.type === 'pick-daily-scripture') {
+    return loadBibleData().then((data) => pickScriptureVerseFromBible(data, new Date()));
   }
   return undefined;
 });

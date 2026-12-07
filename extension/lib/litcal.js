@@ -198,11 +198,44 @@ export function indexCalendarResponse(payload, meta = {}) {
 
     const grade = Number.isInteger(event.grade) ? event.grade : 0;
     const gradeName =
-      typeof event.grade_display === 'string' && event.grade_display.length > 0
+      typeof event.grade_display === 'string'
         ? event.grade_display
-        : typeof event.grade_lcl === 'string'
+        : grade < 7 && typeof event.grade_lcl === 'string'
           ? event.grade_lcl
           : '';
+
+    const rawReadings =
+      event.readings && typeof event.readings === 'object' ? event.readings : null;
+    const readings = rawReadings
+      ? {
+          firstReading:
+            typeof rawReadings.first_reading === 'string'
+              ? rawReadings.first_reading.trim()
+              : '',
+          responsorialPsalm:
+            typeof rawReadings.responsorial_psalm === 'string'
+              ? rawReadings.responsorial_psalm.trim()
+              : '',
+          secondReading:
+            typeof rawReadings.second_reading === 'string'
+              ? rawReadings.second_reading.trim()
+              : '',
+          gospelAcclamation:
+            typeof rawReadings.gospel_acclamation === 'string'
+              ? rawReadings.gospel_acclamation.trim()
+              : '',
+          gospel:
+            typeof rawReadings.gospel === 'string' ? rawReadings.gospel.trim() : '',
+        }
+      : null;
+    const hasReadings =
+      readings !== null &&
+      Boolean(
+        readings.firstReading ||
+          readings.responsorialPsalm ||
+          readings.secondReading ||
+          readings.gospel,
+      );
 
     const entry = {
       key: typeof event.event_key === 'string' ? event.event_key : '',
@@ -212,6 +245,7 @@ export function indexCalendarResponse(payload, meta = {}) {
       colors,
       season: normalizeApiSeason(event.liturgical_season),
       holyDayOfObligation: event.holy_day_of_obligation === true,
+      ...(hasReadings ? { readings } : {}),
     };
 
     if (!days[dateKey]) {
@@ -370,6 +404,7 @@ export function resolveLiturgicalDay(date = new Date(), cachedCalendar = null, o
     return {
       ...offline,
       celebrations: [],
+      readings: null,
       holyDayOfObligation: false,
       source: 'offline',
     };
@@ -396,12 +431,18 @@ export function resolveLiturgicalDay(date = new Date(), cachedCalendar = null, o
     color !== COLORS.BLACK &&
     !NON_FESTIVE_HIGH_GRADE.test(primary.key);
 
+  const readings =
+    primary.readings ||
+    celebrations.find((c) => c.readings && c.readings.gospel)?.readings ||
+    null;
+
   return {
     ...offline,
     isSolemnity,
     color,
     name: primary.name || offline.name,
     celebrations,
+    readings,
     holyDayOfObligation: celebrations.some((c) => c.holyDayOfObligation),
     source: 'api',
   };

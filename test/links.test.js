@@ -2,8 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  DIVINE_OFFICE_URL,
+  currentCanonicalHour,
   dailyReadingsLink,
   liturgyOfTheHoursLinks,
+  saintInfoLinks,
   summarizeCelebrations,
 } from '../extension/lib/links.js';
 
@@ -35,18 +38,34 @@ test('dailyReadingsLink zero-pads single-digit months and days in local time', (
   );
 });
 
-test('liturgyOfTheHoursLinks returns five Universalis hours for the local date', () => {
-  const hours = liturgyOfTheHoursLinks(new Date(2026, 11, 6, 23, 30));
+test('liturgyOfTheHoursLinks points to DivineOffice.org', () => {
+  const hours = liturgyOfTheHoursLinks();
   assert.equal(hours.length, 5);
   assert.deepEqual(
     hours.map((h) => h.id),
-    ['readings', 'lauds', 'sext', 'vespers', 'compline'],
+    ['readings', 'lauds', 'daytime', 'vespers', 'compline'],
   );
-  assert.equal(hours[0].url, 'https://universalis.com/20261206/readings.htm');
-  assert.equal(hours[1].url, 'https://universalis.com/20261206/lauds.htm');
-  assert.equal(hours[2].url, 'https://universalis.com/20261206/sext.htm');
-  assert.equal(hours[3].url, 'https://universalis.com/20261206/vespers.htm');
-  assert.equal(hours[4].url, 'https://universalis.com/20261206/compline.htm');
+  for (const hour of hours) {
+    assert.equal(hour.url, DIVINE_OFFICE_URL);
+  }
+});
+
+test('currentCanonicalHour matches the local time of day', () => {
+  assert.equal(currentCanonicalHour(new Date(2026, 5, 1, 3, 0)).id, 'readings');
+  assert.equal(currentCanonicalHour(new Date(2026, 5, 1, 7, 30)).id, 'lauds');
+  assert.equal(currentCanonicalHour(new Date(2026, 5, 1, 13, 0)).id, 'daytime');
+  assert.equal(currentCanonicalHour(new Date(2026, 5, 1, 18, 30)).id, 'vespers');
+  assert.equal(currentCanonicalHour(new Date(2026, 5, 1, 22, 0)).id, 'compline');
+});
+
+test('saintInfoLinks returns Catholic Encyclopedia and Wikipedia search links', () => {
+  const links = saintInfoLinks('St. Ambrose of Milan');
+  assert.equal(links.length, 2);
+  assert.equal(links[0].label, 'Catholic Encyclopedia');
+  assert.match(links[0].url, /^https:\/\/www\.newadvent\.org\/search\/results\.htm\?q=/);
+  assert.equal(links[1].label, 'Wikipedia');
+  assert.match(links[1].url, /^https:\/\/en\.wikipedia\.org\/w\/index\.php\?search=/);
+  assert.deepEqual(saintInfoLinks('   '), []);
 });
 
 test('summarizeCelebrations handles offline days and API commemorations', () => {
