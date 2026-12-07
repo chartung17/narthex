@@ -17,7 +17,14 @@ const themeEnabledInput = document.getElementById('theme-enabled');
 const goldOnSolemnitiesInput = document.getElementById('gold-on-solemnities');
 const blackOnAllSoulsInput = document.getElementById('black-on-all-souls');
 const themePreviewEl = document.getElementById('theme-preview');
+const massFinderLocationInput = document.getElementById('mass-finder-location');
+const massFinderStatusEl = document.getElementById('massfinder-status');
 const versionEl = document.getElementById('version');
+
+const LOCATION_PERMISSION = {
+  permissions: ['geolocation'],
+  data_collection: ['locationInfo'],
+};
 
 const { version } = browser.runtime.getManifest();
 versionEl.textContent = `Version ${version}`;
@@ -114,9 +121,10 @@ function renderNationOptions(availableCodes, selectedCode) {
 }
 
 async function init() {
-  const [storedSettings, cachedNations] = await Promise.all([
+  const [storedSettings, cachedNations, hasLocationPerm] = await Promise.all([
     browser.storage.sync.get(DEFAULT_SETTINGS),
     browser.storage.local.get(NATIONS_CACHE_KEY),
+    browser.permissions.contains(LOCATION_PERMISSION).catch(() => false),
   ]);
 
   const settings = normalizeSettings(storedSettings);
@@ -132,6 +140,8 @@ async function init() {
   goldOnSolemnitiesInput.checked = settings.goldOnSolemnities;
   blackOnAllSoulsInput.checked = settings.blackOnAllSouls;
   syncThemeSubOptions();
+
+  massFinderLocationInput.checked = settings.massFinderLocation && hasLocationPerm;
 
   await refreshThemePreview();
 }
@@ -169,5 +179,37 @@ async function handleThemeSettingChange() {
 themeEnabledInput.addEventListener('change', handleThemeSettingChange);
 goldOnSolemnitiesInput.addEventListener('change', handleThemeSettingChange);
 blackOnAllSoulsInput.addEventListener('change', handleThemeSettingChange);
+
+massFinderLocationInput.addEventListener('change', async () => {
+  if (massFinderLocationInput.checked) {
+    try {
+      const granted = await browser.permissions.request(LOCATION_PERMISSION);
+      if (granted) {
+        await browser.storage.sync.set({ massFinderLocation: true });
+        massFinderStatusEl.textContent =
+          'Enabled. Your approximate location will be used only when you open the Mass finder.';
+      } else {
+        massFinderLocationInput.checked = false;
+        await browser.storage.sync.set({ massFinderLocation: false });
+        massFinderStatusEl.textContent =
+          'Permission not granted. The Mass finder will open masstimes.org without your location.';
+      }
+    } catch (err) {
+      console.warn('Narthex: could not request location permission:', err);
+      massFinderLocationInput.checked = false;
+      await browser.storage.sync.set({ massFinderLocation: false });
+      massFinderStatusEl.textContent = 'Could not request location permission.';
+    }
+  } else {
+    await browser.storage.sync.set({ massFinderLocation: false });
+    try {
+      await browser.permissions.remove(LOCATION_PERMISSION);
+    } catch (err) {
+      console.warn('Narthex: could not remove location permission:', err);
+    }
+    massFinderStatusEl.textContent =
+      'Disabled. Location permission removed; the Mass finder will open masstimes.org without your location.';
+  }
+});
 
 init();

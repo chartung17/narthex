@@ -25,6 +25,7 @@ export const FALLBACK_NATIONS = Object.freeze(['CA', 'HR', 'IT', 'NL', 'US']);
  *   themeEnabled: boolean,
  *   goldOnSolemnities: boolean,
  *   blackOnAllSouls: boolean,
+ *   massFinderLocation: boolean,
  * }>}
  */
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -32,6 +33,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   themeEnabled: true,
   goldOnSolemnities: false,
   blackOnAllSouls: false,
+  massFinderLocation: false,
 });
 
 /**
@@ -64,6 +66,7 @@ export function normalizeNation(value) {
  *   themeEnabled: boolean,
  *   goldOnSolemnities: boolean,
  *   blackOnAllSouls: boolean,
+ *   massFinderLocation: boolean,
  * }}
  */
 export function normalizeSettings(raw) {
@@ -82,6 +85,10 @@ export function normalizeSettings(raw) {
       typeof source.blackOnAllSouls === 'boolean'
         ? source.blackOnAllSouls
         : DEFAULT_SETTINGS.blackOnAllSouls,
+    massFinderLocation:
+      typeof source.massFinderLocation === 'boolean'
+        ? source.massFinderLocation
+        : DEFAULT_SETTINGS.massFinderLocation,
   };
 }
 
