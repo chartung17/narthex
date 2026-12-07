@@ -1,6 +1,6 @@
 {
   "name": "narthex",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "A Catholic companion extension for Firefox: liturgical theming, a daily new tab page, and prayer reminders.",
   "license": "MIT",
