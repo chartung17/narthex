@@ -15,7 +15,7 @@
 import { COLORS } from './liturgical.js';
 import { DEFAULT_SETTINGS, normalizeSettings } from './settings.js';
 
-/** @typedef {'violet'|'white'|'red'|'green'|'rose'|'gold'|'black'} ThemeColor */
+/** @typedef {import('./liturgical.js').LiturgicalColor} ThemeColor */
 
 /**
  * All supported liturgical theme colors.
@@ -28,7 +28,7 @@ export const THEME_COLORS = Object.freeze([
   COLORS.RED,
   COLORS.GREEN,
   COLORS.ROSE,
-  'gold',
+  COLORS.GOLD,
   COLORS.BLACK,
 ]);
 
@@ -38,14 +38,101 @@ export const THEME_COLORS = Object.freeze([
  * @type {Readonly<Record<ThemeColor, string>>}
  */
 export const THEME_COLOR_NAMES = Object.freeze({
-  violet: 'Violet',
-  white: 'White',
-  red: 'Red',
-  green: 'Green',
-  rose: 'Rose',
-  gold: 'Gold',
-  black: 'Black',
+  [COLORS.VIOLET]: 'Violet',
+  [COLORS.WHITE]: 'White',
+  [COLORS.RED]: 'Red',
+  [COLORS.GREEN]: 'Green',
+  [COLORS.ROSE]: 'Rose',
+  [COLORS.GOLD]: 'Gold',
+  [COLORS.BLACK]: 'Black',
 });
+
+// Shared neutral hex codes.
+const PURE_WHITE = '#ffffff';
+const INK_DARK = '#1f1b16';
+
+// Violet palette hex codes.
+const VIOLET_FRAME = '#3b2254';
+const VIOLET_TOOLBAR = '#4c2e6b';
+const VIOLET_FIELD = '#2e1942';
+const VIOLET_SEPARATOR = '#2a163d';
+const VIOLET_BORDER = '#68458c';
+const VIOLET_HIGHLIGHT = '#5e3b82';
+const VIOLET_ACCENT = '#d4b5f0';
+const VIOLET_TEXT = '#f7f3fa';
+const VIOLET_PAGE_LIGHT = '#5b3380';
+const VIOLET_PAGE_DARK = '#d2b3f0';
+
+// White (ivory/parchment) palette hex codes.
+const WHITE_FRAME = '#e8e0d0';
+const WHITE_TOOLBAR = '#f7f3ea';
+const WHITE_POPUP = '#faf7f0';
+const WHITE_SEPARATOR = '#d4cab8';
+const WHITE_BORDER = '#c7bca8';
+const WHITE_HIGHLIGHT = '#e6dcc8';
+const WHITE_TAB_LINE = '#8a6829';
+const WHITE_ACCENT = '#7a5c2e';
+const WHITE_PAGE_DARK = '#e0c07c';
+
+// Red palette hex codes.
+const RED_FRAME = '#6e1820';
+const RED_TOOLBAR = '#85212a';
+const RED_FIELD = '#541118';
+const RED_SEPARATOR = '#4a0e14';
+const RED_BORDER = '#a63842';
+const RED_HIGHLIGHT = '#8c232d';
+const RED_ACCENT = '#f2b8bd';
+const RED_TEXT = '#fdf6f6';
+const RED_PAGE_LIGHT = '#8c1d27';
+const RED_PAGE_DARK = '#f09ca3';
+
+// Green palette hex codes.
+const GREEN_FRAME = '#1c4732';
+const GREEN_TOOLBAR = '#25593f';
+const GREEN_FIELD = '#143625';
+const GREEN_SEPARATOR = '#102b1e';
+const GREEN_BORDER = '#3b7357';
+const GREEN_HIGHLIGHT = '#2d6b4c';
+const GREEN_ACCENT = '#a6d9bc';
+const GREEN_TEXT = '#f2f7f4';
+const GREEN_PAGE_LIGHT = '#1f593b';
+const GREEN_PAGE_DARK = '#8dd4ab';
+
+// Rose palette hex codes.
+const ROSE_FRAME = '#752e48';
+const ROSE_TOOLBAR = '#8a3957';
+const ROSE_FIELD = '#5c2137';
+const ROSE_SEPARATOR = '#4d1a2d';
+const ROSE_BORDER = '#ad5374';
+const ROSE_HIGHLIGHT = '#8f3d5b';
+const ROSE_ACCENT = '#f7c8d9';
+const ROSE_TEXT = '#fdf5f8';
+const ROSE_PAGE_LIGHT = '#8a3554';
+const ROSE_PAGE_DARK = '#eba7c0';
+
+// Gold palette hex codes.
+const GOLD_FRAME = '#594011';
+const GOLD_TOOLBAR = '#6e5017';
+const GOLD_FIELD = '#45310b';
+const GOLD_SEPARATOR = '#3b2908';
+const GOLD_BORDER = '#946e26';
+const GOLD_HIGHLIGHT = '#785719';
+const GOLD_ACCENT = '#f2d58a';
+const GOLD_TEXT = '#fdfaf2';
+const GOLD_PAGE_LIGHT = '#785612';
+const GOLD_PAGE_DARK = '#ebc871';
+
+// Black palette hex codes.
+const BLACK_FRAME = '#18171a';
+const BLACK_TOOLBAR = '#242327';
+const BLACK_FIELD = '#111013';
+const BLACK_SEPARATOR = '#0c0b0d';
+const BLACK_BORDER = '#494650';
+const BLACK_HIGHLIGHT = '#36343b';
+const BLACK_TAB_LINE = '#b5b0bd';
+const BLACK_ACCENT = '#c8c4cf';
+const BLACK_TEXT = '#f0eef2';
+const BLACK_PAGE_LIGHT = '#3d3a42';
 
 /**
  * Firefox browser.theme palettes and extension-page accents for each
@@ -58,180 +145,180 @@ export const THEME_COLOR_NAMES = Object.freeze({
  * }>>>}
  */
 export const PALETTES = Object.freeze({
-  violet: Object.freeze({
+  [COLORS.VIOLET]: Object.freeze({
     colors: Object.freeze({
-      frame: '#3b2254',
-      tab_background_text: '#f7f3fa',
-      toolbar: '#4c2e6b',
-      toolbar_text: '#f7f3fa',
-      tab_selected: '#4c2e6b',
-      tab_text: '#f7f3fa',
-      tab_line: '#d4b5f0',
-      toolbar_field: '#2e1942',
-      toolbar_field_text: '#f7f3fa',
-      toolbar_field_border: '#68458c',
-      toolbar_field_border_focus: '#d4b5f0',
-      toolbar_top_separator: '#2a163d',
-      toolbar_bottom_separator: '#2a163d',
-      popup: '#2e1942',
-      popup_text: '#f7f3fa',
-      popup_border: '#68458c',
-      popup_highlight: '#5e3b82',
-      popup_highlight_text: '#ffffff',
-      icons: '#f7f3fa',
-      icons_attention: '#d4b5f0',
+      frame: VIOLET_FRAME,
+      tab_background_text: VIOLET_TEXT,
+      toolbar: VIOLET_TOOLBAR,
+      toolbar_text: VIOLET_TEXT,
+      tab_selected: VIOLET_TOOLBAR,
+      tab_text: VIOLET_TEXT,
+      tab_line: VIOLET_ACCENT,
+      toolbar_field: VIOLET_FIELD,
+      toolbar_field_text: VIOLET_TEXT,
+      toolbar_field_border: VIOLET_BORDER,
+      toolbar_field_border_focus: VIOLET_ACCENT,
+      toolbar_top_separator: VIOLET_SEPARATOR,
+      toolbar_bottom_separator: VIOLET_SEPARATOR,
+      popup: VIOLET_FIELD,
+      popup_text: VIOLET_TEXT,
+      popup_border: VIOLET_BORDER,
+      popup_highlight: VIOLET_HIGHLIGHT,
+      popup_highlight_text: PURE_WHITE,
+      icons: VIOLET_TEXT,
+      icons_attention: VIOLET_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: '#5b3380', dark: '#d2b3f0' }),
+    pageAccent: Object.freeze({ light: VIOLET_PAGE_LIGHT, dark: VIOLET_PAGE_DARK }),
   }),
-  white: Object.freeze({
+  [COLORS.WHITE]: Object.freeze({
     colors: Object.freeze({
-      frame: '#e8e0d0',
-      tab_background_text: '#1f1b16',
-      toolbar: '#f7f3ea',
-      toolbar_text: '#1f1b16',
-      tab_selected: '#f7f3ea',
-      tab_text: '#1f1b16',
-      tab_line: '#8a6829',
-      toolbar_field: '#ffffff',
-      toolbar_field_text: '#1f1b16',
-      toolbar_field_border: '#c7bca8',
-      toolbar_field_border_focus: '#7a5c2e',
-      toolbar_top_separator: '#d4cab8',
-      toolbar_bottom_separator: '#d4cab8',
-      popup: '#faf7f0',
-      popup_text: '#1f1b16',
-      popup_border: '#c7bca8',
-      popup_highlight: '#e6dcc8',
-      popup_highlight_text: '#1f1b16',
-      icons: '#1f1b16',
-      icons_attention: '#7a5c2e',
+      frame: WHITE_FRAME,
+      tab_background_text: INK_DARK,
+      toolbar: WHITE_TOOLBAR,
+      toolbar_text: INK_DARK,
+      tab_selected: WHITE_TOOLBAR,
+      tab_text: INK_DARK,
+      tab_line: WHITE_TAB_LINE,
+      toolbar_field: PURE_WHITE,
+      toolbar_field_text: INK_DARK,
+      toolbar_field_border: WHITE_BORDER,
+      toolbar_field_border_focus: WHITE_ACCENT,
+      toolbar_top_separator: WHITE_SEPARATOR,
+      toolbar_bottom_separator: WHITE_SEPARATOR,
+      popup: WHITE_POPUP,
+      popup_text: INK_DARK,
+      popup_border: WHITE_BORDER,
+      popup_highlight: WHITE_HIGHLIGHT,
+      popup_highlight_text: INK_DARK,
+      icons: INK_DARK,
+      icons_attention: WHITE_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: '#7a5c2e', dark: '#e0c07c' }),
+    pageAccent: Object.freeze({ light: WHITE_ACCENT, dark: WHITE_PAGE_DARK }),
   }),
-  red: Object.freeze({
+  [COLORS.RED]: Object.freeze({
     colors: Object.freeze({
-      frame: '#6e1820',
-      tab_background_text: '#fdf6f6',
-      toolbar: '#85212a',
-      toolbar_text: '#fdf6f6',
-      tab_selected: '#85212a',
-      tab_text: '#fdf6f6',
-      tab_line: '#f2b8bd',
-      toolbar_field: '#541118',
-      toolbar_field_text: '#fdf6f6',
-      toolbar_field_border: '#a63842',
-      toolbar_field_border_focus: '#f2b8bd',
-      toolbar_top_separator: '#4a0e14',
-      toolbar_bottom_separator: '#4a0e14',
-      popup: '#541118',
-      popup_text: '#fdf6f6',
-      popup_border: '#a63842',
-      popup_highlight: '#8c232d',
-      popup_highlight_text: '#ffffff',
-      icons: '#fdf6f6',
-      icons_attention: '#f2b8bd',
+      frame: RED_FRAME,
+      tab_background_text: RED_TEXT,
+      toolbar: RED_TOOLBAR,
+      toolbar_text: RED_TEXT,
+      tab_selected: RED_TOOLBAR,
+      tab_text: RED_TEXT,
+      tab_line: RED_ACCENT,
+      toolbar_field: RED_FIELD,
+      toolbar_field_text: RED_TEXT,
+      toolbar_field_border: RED_BORDER,
+      toolbar_field_border_focus: RED_ACCENT,
+      toolbar_top_separator: RED_SEPARATOR,
+      toolbar_bottom_separator: RED_SEPARATOR,
+      popup: RED_FIELD,
+      popup_text: RED_TEXT,
+      popup_border: RED_BORDER,
+      popup_highlight: RED_HIGHLIGHT,
+      popup_highlight_text: PURE_WHITE,
+      icons: RED_TEXT,
+      icons_attention: RED_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: '#8c1d27', dark: '#f09ca3' }),
+    pageAccent: Object.freeze({ light: RED_PAGE_LIGHT, dark: RED_PAGE_DARK }),
   }),
-  green: Object.freeze({
+  [COLORS.GREEN]: Object.freeze({
     colors: Object.freeze({
-      frame: '#1c4732',
-      tab_background_text: '#f2f7f4',
-      toolbar: '#25593f',
-      toolbar_text: '#f2f7f4',
-      tab_selected: '#25593f',
-      tab_text: '#f2f7f4',
-      tab_line: '#a6d9bc',
-      toolbar_field: '#143625',
-      toolbar_field_text: '#f2f7f4',
-      toolbar_field_border: '#3b7357',
-      toolbar_field_border_focus: '#a6d9bc',
-      toolbar_top_separator: '#102b1e',
-      toolbar_bottom_separator: '#102b1e',
-      popup: '#143625',
-      popup_text: '#f2f7f4',
-      popup_border: '#3b7357',
-      popup_highlight: '#2d6b4c',
-      popup_highlight_text: '#ffffff',
-      icons: '#f2f7f4',
-      icons_attention: '#a6d9bc',
+      frame: GREEN_FRAME,
+      tab_background_text: GREEN_TEXT,
+      toolbar: GREEN_TOOLBAR,
+      toolbar_text: GREEN_TEXT,
+      tab_selected: GREEN_TOOLBAR,
+      tab_text: GREEN_TEXT,
+      tab_line: GREEN_ACCENT,
+      toolbar_field: GREEN_FIELD,
+      toolbar_field_text: GREEN_TEXT,
+      toolbar_field_border: GREEN_BORDER,
+      toolbar_field_border_focus: GREEN_ACCENT,
+      toolbar_top_separator: GREEN_SEPARATOR,
+      toolbar_bottom_separator: GREEN_SEPARATOR,
+      popup: GREEN_FIELD,
+      popup_text: GREEN_TEXT,
+      popup_border: GREEN_BORDER,
+      popup_highlight: GREEN_HIGHLIGHT,
+      popup_highlight_text: PURE_WHITE,
+      icons: GREEN_TEXT,
+      icons_attention: GREEN_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: '#1f593b', dark: '#8dd4ab' }),
+    pageAccent: Object.freeze({ light: GREEN_PAGE_LIGHT, dark: GREEN_PAGE_DARK }),
   }),
-  rose: Object.freeze({
+  [COLORS.ROSE]: Object.freeze({
     colors: Object.freeze({
-      frame: '#752e48',
-      tab_background_text: '#fdf5f8',
-      toolbar: '#8a3957',
-      toolbar_text: '#fdf5f8',
-      tab_selected: '#8a3957',
-      tab_text: '#fdf5f8',
-      tab_line: '#f7c8d9',
-      toolbar_field: '#5c2137',
-      toolbar_field_text: '#fdf5f8',
-      toolbar_field_border: '#ad5374',
-      toolbar_field_border_focus: '#f7c8d9',
-      toolbar_top_separator: '#4d1a2d',
-      toolbar_bottom_separator: '#4d1a2d',
-      popup: '#5c2137',
-      popup_text: '#fdf5f8',
-      popup_border: '#ad5374',
-      popup_highlight: '#8f3d5b',
-      popup_highlight_text: '#ffffff',
-      icons: '#fdf5f8',
-      icons_attention: '#f7c8d9',
+      frame: ROSE_FRAME,
+      tab_background_text: ROSE_TEXT,
+      toolbar: ROSE_TOOLBAR,
+      toolbar_text: ROSE_TEXT,
+      tab_selected: ROSE_TOOLBAR,
+      tab_text: ROSE_TEXT,
+      tab_line: ROSE_ACCENT,
+      toolbar_field: ROSE_FIELD,
+      toolbar_field_text: ROSE_TEXT,
+      toolbar_field_border: ROSE_BORDER,
+      toolbar_field_border_focus: ROSE_ACCENT,
+      toolbar_top_separator: ROSE_SEPARATOR,
+      toolbar_bottom_separator: ROSE_SEPARATOR,
+      popup: ROSE_FIELD,
+      popup_text: ROSE_TEXT,
+      popup_border: ROSE_BORDER,
+      popup_highlight: ROSE_HIGHLIGHT,
+      popup_highlight_text: PURE_WHITE,
+      icons: ROSE_TEXT,
+      icons_attention: ROSE_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: '#8a3554', dark: '#eba7c0' }),
+    pageAccent: Object.freeze({ light: ROSE_PAGE_LIGHT, dark: ROSE_PAGE_DARK }),
   }),
-  gold: Object.freeze({
+  [COLORS.GOLD]: Object.freeze({
     colors: Object.freeze({
-      frame: '#594011',
-      tab_background_text: '#fdfaf2',
-      toolbar: '#6e5017',
-      toolbar_text: '#fdfaf2',
-      tab_selected: '#6e5017',
-      tab_text: '#fdfaf2',
-      tab_line: '#f2d58a',
-      toolbar_field: '#45310b',
-      toolbar_field_text: '#fdfaf2',
-      toolbar_field_border: '#946e26',
-      toolbar_field_border_focus: '#f2d58a',
-      toolbar_top_separator: '#3b2908',
-      toolbar_bottom_separator: '#3b2908',
-      popup: '#45310b',
-      popup_text: '#fdfaf2',
-      popup_border: '#946e26',
-      popup_highlight: '#785719',
-      popup_highlight_text: '#ffffff',
-      icons: '#fdfaf2',
-      icons_attention: '#f2d58a',
+      frame: GOLD_FRAME,
+      tab_background_text: GOLD_TEXT,
+      toolbar: GOLD_TOOLBAR,
+      toolbar_text: GOLD_TEXT,
+      tab_selected: GOLD_TOOLBAR,
+      tab_text: GOLD_TEXT,
+      tab_line: GOLD_ACCENT,
+      toolbar_field: GOLD_FIELD,
+      toolbar_field_text: GOLD_TEXT,
+      toolbar_field_border: GOLD_BORDER,
+      toolbar_field_border_focus: GOLD_ACCENT,
+      toolbar_top_separator: GOLD_SEPARATOR,
+      toolbar_bottom_separator: GOLD_SEPARATOR,
+      popup: GOLD_FIELD,
+      popup_text: GOLD_TEXT,
+      popup_border: GOLD_BORDER,
+      popup_highlight: GOLD_HIGHLIGHT,
+      popup_highlight_text: PURE_WHITE,
+      icons: GOLD_TEXT,
+      icons_attention: GOLD_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: '#785612', dark: '#ebc871' }),
+    pageAccent: Object.freeze({ light: GOLD_PAGE_LIGHT, dark: GOLD_PAGE_DARK }),
   }),
-  black: Object.freeze({
+  [COLORS.BLACK]: Object.freeze({
     colors: Object.freeze({
-      frame: '#18171a',
-      tab_background_text: '#f0eef2',
-      toolbar: '#242327',
-      toolbar_text: '#f0eef2',
-      tab_selected: '#242327',
-      tab_text: '#f0eef2',
-      tab_line: '#b5b0bd',
-      toolbar_field: '#111013',
-      toolbar_field_text: '#f0eef2',
-      toolbar_field_border: '#494650',
-      toolbar_field_border_focus: '#c8c4cf',
-      toolbar_top_separator: '#0c0b0d',
-      toolbar_bottom_separator: '#0c0b0d',
-      popup: '#18171a',
-      popup_text: '#f0eef2',
-      popup_border: '#494650',
-      popup_highlight: '#36343b',
-      popup_highlight_text: '#ffffff',
-      icons: '#f0eef2',
-      icons_attention: '#c8c4cf',
+      frame: BLACK_FRAME,
+      tab_background_text: BLACK_TEXT,
+      toolbar: BLACK_TOOLBAR,
+      toolbar_text: BLACK_TEXT,
+      tab_selected: BLACK_TOOLBAR,
+      tab_text: BLACK_TEXT,
+      tab_line: BLACK_TAB_LINE,
+      toolbar_field: BLACK_FIELD,
+      toolbar_field_text: BLACK_TEXT,
+      toolbar_field_border: BLACK_BORDER,
+      toolbar_field_border_focus: BLACK_ACCENT,
+      toolbar_top_separator: BLACK_SEPARATOR,
+      toolbar_bottom_separator: BLACK_SEPARATOR,
+      popup: BLACK_FRAME,
+      popup_text: BLACK_TEXT,
+      popup_border: BLACK_BORDER,
+      popup_highlight: BLACK_HIGHLIGHT,
+      popup_highlight_text: PURE_WHITE,
+      icons: BLACK_TEXT,
+      icons_attention: BLACK_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: '#3d3a42', dark: '#c8c4cf' }),
+    pageAccent: Object.freeze({ light: BLACK_PAGE_LIGHT, dark: BLACK_ACCENT }),
   }),
 });
 
@@ -294,7 +381,7 @@ export function resolveThemeColor(day, settings = DEFAULT_SETTINGS) {
     baseColor !== COLORS.ROSE &&
     baseColor !== COLORS.BLACK
   ) {
-    return 'gold';
+    return COLORS.GOLD;
   }
 
   return baseColor;
@@ -307,7 +394,7 @@ export function resolveThemeColor(day, settings = DEFAULT_SETTINGS) {
  * @returns {{ colors: Record<string, string> }}
  */
 export function buildFirefoxTheme(color) {
-  const palette = Object.hasOwn(PALETTES, color) ? PALETTES[color] : PALETTES.green;
+  const palette = Object.hasOwn(PALETTES, color) ? PALETTES[color] : PALETTES[COLORS.GREEN];
   return {
     colors: { ...palette.colors },
   };
@@ -320,7 +407,7 @@ export function buildFirefoxTheme(color) {
  * @returns {{ light: string, dark: string }}
  */
 export function getPageAccent(color) {
-  const palette = Object.hasOwn(PALETTES, color) ? PALETTES[color] : PALETTES.green;
+  const palette = Object.hasOwn(PALETTES, color) ? PALETTES[color] : PALETTES[COLORS.GREEN];
   return { ...palette.pageAccent };
 }
 

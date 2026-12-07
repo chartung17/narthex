@@ -14,7 +14,7 @@ import { addDays, daysBetween, localDateKey, sameLocalDate } from './dates.js';
 import { GENERAL_NATION, normalizeNation } from './settings.js';
 
 /** @typedef {'advent'|'christmas'|'lent'|'triduum'|'easter'|'ordinary'} LiturgicalSeason */
-/** @typedef {'violet'|'white'|'red'|'green'|'rose'|'black'} LiturgicalColor */
+/** @typedef {'violet'|'white'|'red'|'green'|'rose'|'gold'|'black'} LiturgicalColor */
 
 /**
  * Canonical liturgical season identifiers.
@@ -49,6 +49,7 @@ export const COLORS = Object.freeze({
   RED: 'red',
   GREEN: 'green',
   ROSE: 'rose',
+  GOLD: 'gold',
   BLACK: 'black',
 });
 

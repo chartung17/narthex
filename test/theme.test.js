@@ -39,10 +39,10 @@ test('resolveThemeColor follows default liturgical colors including rose on Gaud
 test('resolveThemeColor applies optional gold on solemnities only when enabled', () => {
   const christmas = getLiturgicalDay(new Date(2026, 11, 25));
   assert.equal(resolveThemeColor(christmas, { goldOnSolemnities: false }), COLORS.WHITE);
-  assert.equal(resolveThemeColor(christmas, { goldOnSolemnities: true }), 'gold');
+  assert.equal(resolveThemeColor(christmas, { goldOnSolemnities: true }), COLORS.GOLD);
 
   const easter = getLiturgicalDay(new Date(2026, 3, 5));
-  assert.equal(resolveThemeColor(easter, { goldOnSolemnities: true }), 'gold');
+  assert.equal(resolveThemeColor(easter, { goldOnSolemnities: true }), COLORS.GOLD);
 
   // Ordinary weekday is not a solemnity.
   const weekday = getLiturgicalDay(new Date(2026, 6, 15));
