@@ -19,6 +19,9 @@
   "optional_permissions": [
     "geolocation"
   ],
+  "host_permissions": [
+    "https://divineoffice.org/*"
+  ],
   "optional_host_permissions": [
     "<all_urls>"
   ],

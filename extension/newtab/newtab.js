@@ -4,6 +4,7 @@
 // finder, collapsible Angelus / Regina Caeli, upcoming feasts, and novenas.
 
 import { findBibleReferences } from '../lib/bible.js';
+import { localDateKey } from '../lib/dates.js';
 import {
   extractMassGospelRef,
   getSeasonalArtwork,
@@ -11,9 +12,15 @@ import {
   getUpcomingFeasts,
 } from '../lib/devotions.js';
 import {
+  DIVINE_OFFICE_CACHE_KEY,
+  isDivineOfficeCacheValid,
+  resolveDivineOfficeHourUrl,
+} from '../lib/divineoffice.js';
+import {
   DIVINE_OFFICE_URL,
   currentCanonicalHour,
   dailyReadingsLink,
+  liturgyOfTheHoursLinks,
   saintInfoLinks,
   summarizeCelebrations,
 } from '../lib/links.js';
@@ -92,6 +99,7 @@ const readingsMetaEl = document.getElementById('readings-meta');
 const readingsCitationsEl = document.getElementById('readings-citations');
 const hoursCurrentLinkEl = document.getElementById('hours-current-link');
 const hoursCurrentNoteEl = document.getElementById('hours-current-note');
+const hoursAllLinksEl = document.getElementById('hours-all-links');
 const findMassBtn = document.getElementById('find-mass-btn');
 const massFinderNoteEl = document.getElementById('massfinder-note');
 
@@ -206,6 +214,79 @@ async function renderDailyScripture(day) {
   }
   dailyVerseTextEl.textContent = 'Open today’s Mass readings below to read the Scriptures of the day.';
   dailyVerseRefEl.textContent = '';
+}
+
+/**
+ * Renders direct per-hour links to today's Liturgy of the Hours on
+ * DivineOffice.org, fetching and caching today's hour URLs via the background
+ * script if not yet cached for the current local date.
+ *
+ * @param {Date} now
+ */
+async function renderDivineOfficeLinks(now) {
+  const todayKey = localDateKey(now);
+  const stored = await browser.storage.local.get(DIVINE_OFFICE_CACHE_KEY);
+  let cached = stored[DIVINE_OFFICE_CACHE_KEY];
+
+  if (!isDivineOfficeCacheValid(cached, todayKey)) {
+    try {
+      const response = await browser.runtime.sendMessage({
+        type: 'ensure-divine-office',
+      });
+      if (response && response.ok && response.data) {
+        cached = response.data;
+      }
+    } catch {
+      // Fall back cleanly to homepage when offline.
+    }
+  }
+
+  const currentHour = currentCanonicalHour(now);
+  const currentResolved = resolveDivineOfficeHourUrl(
+    /** @type {'readings'|'lauds'|'daytime'|'vespers'|'compline'} */ (currentHour.id),
+    cached,
+    now,
+  );
+
+  if (currentResolved.isDirect) {
+    hoursCurrentLinkEl.href = currentResolved.url;
+    hoursCurrentLinkEl.textContent = `${currentHour.name} (${currentHour.latinName})`;
+    hoursCurrentNoteEl.textContent = 'Direct to today’s hour on DivineOffice.org';
+  } else {
+    hoursCurrentLinkEl.href = DIVINE_OFFICE_URL;
+    hoursCurrentLinkEl.textContent = 'Liturgy of the Hours (DivineOffice.org)';
+    hoursCurrentNoteEl.textContent = `Current hour: ${currentHour.name} (${currentHour.latinName})`;
+  }
+
+  hoursAllLinksEl.replaceChildren();
+  if (isDivineOfficeCacheValid(cached, todayKey)) {
+    const shortLabels = {
+      readings: 'Readings',
+      lauds: 'Morning',
+      daytime: 'Midday',
+      vespers: 'Evening',
+      compline: 'Night',
+    };
+    for (const hour of liturgyOfTheHoursLinks()) {
+      const resolved = resolveDivineOfficeHourUrl(
+        /** @type {'readings'|'lauds'|'daytime'|'vespers'|'compline'} */ (hour.id),
+        cached,
+        now,
+      );
+      if (!resolved.isDirect) {
+        continue;
+      }
+      const a = document.createElement('a');
+      a.className = 'newtab__inline-link';
+      a.href = resolved.url;
+      a.rel = 'noopener noreferrer';
+      a.textContent = shortLabels[hour.id] || hour.name;
+      hoursAllLinksEl.append(a);
+    }
+    hoursAllLinksEl.hidden = hoursAllLinksEl.childElementCount === 0;
+  } else {
+    hoursAllLinksEl.hidden = true;
+  }
 }
 
 /**
@@ -365,11 +446,8 @@ async function render(now = new Date()) {
     readingsCitationsEl.hidden = true;
   }
 
-  // Liturgy of the Hours on DivineOffice.org.
-  const hour = currentCanonicalHour(now);
-  hoursCurrentLinkEl.href = DIVINE_OFFICE_URL;
-  hoursCurrentLinkEl.textContent = 'Liturgy of the Hours (DivineOffice.org)';
-  hoursCurrentNoteEl.textContent = `Current hour: ${hour.name} (${hour.latinName})`;
+  // Liturgy of the Hours on DivineOffice.org (direct per-hour links cached daily).
+  await renderDivineOfficeLinks(now);
 
   // Mass & confession finder note.
   const hasLocationPerm = await browser.permissions
