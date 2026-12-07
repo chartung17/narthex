@@ -188,6 +188,58 @@
       <p class="options__status" id="bible-hover-status" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="options__section" aria-labelledby="novena-heading">
+      <h2 id="novena-heading">Novena tracker</h2>
+      <p class="options__hint">
+        Start a nine-day novena and receive a daily reminder at the local time
+        you choose. Active novenas also appear on your new tab page.
+      </p>
+
+      <form class="options__novena-form" id="novena-form">
+        <div class="options__field">
+          <label class="options__label" for="novena-title">Novena name</label>
+          <input
+            class="options__input"
+            type="text"
+            id="novena-title"
+            name="title"
+            list="novena-presets"
+            placeholder="e.g. Novena to St. Joseph"
+            required
+          >
+          <datalist id="novena-presets"></datalist>
+        </div>
+
+        <div class="options__field">
+          <label class="options__label" for="novena-intention">Intention (optional)</label>
+          <input
+            class="options__input"
+            type="text"
+            id="novena-intention"
+            name="intention"
+            placeholder="For a personal intention…"
+          >
+        </div>
+
+        <div class="options__novena-row">
+          <label class="options__time-field">
+            <span>Daily reminder time</span>
+            <input
+              class="options__time-input"
+              type="time"
+              id="novena-time"
+              name="reminderTime"
+              value="09:00"
+            >
+          </label>
+          <button class="options__btn" type="submit">Start novena</button>
+        </div>
+      </form>
+
+      <p class="options__status" id="novena-status" role="status" aria-live="polite"></p>
+      <ul class="options__novena-list" id="novena-list"></ul>
+    </section>
+
     <p class="options__version" id="version"></p>
   </main>
 </body>

@@ -41,7 +41,7 @@ ones before it.
 - [x] **7. Bible-reference hover.** Hover over a Bible reference on any page
   to read the passage, using the public-domain Douay-Rheims translation. Access
   to websites is requested only when you turn this feature on.
-- [ ] **8. Novena tracker.** Start a novena and get a reminder each of the
+- [x] **8. Novena tracker.** Start a novena and get a reminder each of the
   nine days.
 - [ ] **9. Lent mode.** Choose sites to give up for Lent; Narthex blocks them
   from Ash Wednesday until Easter, with an option to allow them on Sundays.
