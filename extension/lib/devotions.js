@@ -231,11 +231,15 @@ export function getUpcomingFeasts(
     // Include Sundays, Holy Days of Obligation, and any liturgical celebration
     // above a plain ferial weekday (Optional Memorial or higher).
     if (d.getDay() === 0 || isHolyDay || topCelebration) {
+      const rawGrade = topCelebration?.gradeName || '';
+      const cleanGrade = /precedence over solemnities/i.test(rawGrade)
+        ? ''
+        : rawGrade;
       results.push({
         dateKey: localDateKey(d),
         date: d,
         name: topCelebration?.name || day.name,
-        gradeName: topCelebration?.gradeName || (d.getDay() === 0 ? 'Sunday' : ''),
+        gradeName: cleanGrade || (d.getDay() === 0 ? 'Sunday' : ''),
         color: day.color,
         isHolyDay,
       });

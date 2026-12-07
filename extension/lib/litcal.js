@@ -198,9 +198,9 @@ export function indexCalendarResponse(payload, meta = {}) {
 
     const grade = Number.isInteger(event.grade) ? event.grade : 0;
     const gradeName =
-      typeof event.grade_display === 'string' && event.grade_display.length > 0
+      typeof event.grade_display === 'string'
         ? event.grade_display
-        : typeof event.grade_lcl === 'string'
+        : grade < 7 && typeof event.grade_lcl === 'string'
           ? event.grade_lcl
           : '';
 

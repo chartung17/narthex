@@ -190,6 +190,25 @@ export function saintInfoLinks(name) {
  *   commemorations: Array<{ name: string, gradeName: string }>,
  * }}
  */
+/**
+ * Filters out internal rubrical grade labels (such as LitCal's grade-7
+ * "celebration with precedence over solemnities") that should not be shown to
+ * users.
+ *
+ * @param {string | undefined} gradeName
+ * @returns {string}
+ */
+function cleanGradeLabel(gradeName) {
+  if (typeof gradeName !== 'string') {
+    return '';
+  }
+  const trimmed = gradeName.trim();
+  if (/precedence over solemnities/i.test(trimmed)) {
+    return '';
+  }
+  return trimmed;
+}
+
 export function summarizeCelebrations(day) {
   const list = Array.isArray(day.celebrations) ? day.celebrations : [];
   if (list.length === 0) {
@@ -207,12 +226,12 @@ export function summarizeCelebrations(day) {
     .filter((entry) => entry && entry.name && entry.grade > 0)
     .map((entry) => ({
       name: entry.name,
-      gradeName: entry.gradeName || '',
+      gradeName: cleanGradeLabel(entry.gradeName),
     }));
 
   return {
     primaryName: primary.name || day.name,
-    primaryGrade: primary.gradeName || '',
+    primaryGrade: cleanGradeLabel(primary.gradeName),
     commemorations,
   };
 }

@@ -251,7 +251,7 @@ async function renderDivineOfficeLinks(now) {
   if (currentResolved.isDirect) {
     hoursCurrentLinkEl.href = currentResolved.url;
     hoursCurrentLinkEl.textContent = `${currentHour.name} (${currentHour.latinName})`;
-    hoursCurrentNoteEl.textContent = 'Direct to today’s hour on DivineOffice.org';
+    hoursCurrentNoteEl.textContent = 'On DivineOffice.org';
   } else {
     hoursCurrentLinkEl.href = DIVINE_OFFICE_URL;
     hoursCurrentLinkEl.textContent = 'Liturgy of the Hours (DivineOffice.org)';
