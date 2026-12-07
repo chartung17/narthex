@@ -64,7 +64,7 @@ nationSelect.addEventListener('change', async () => {
     await browser.storage.sync.set({ nation });
     const result = await browser.runtime.sendMessage({ type: 'ensure-calendar' });
     if (result && result.ok) {
-      statusEl.textContent = `Saved. Using ${label} for ${result.year}.`;
+      statusEl.textContent = `Saved. Using ${label} for liturgical year ${result.year}.`;
     } else {
       statusEl.textContent = `Saved ${label}. Offline — using built-in calendar until the API is reachable.`;
     }

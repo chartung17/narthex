@@ -39,28 +39,31 @@ test('normalizeApiSeason maps API seasons to canonical Narthex seasons', () => {
   assert.equal(normalizeApiSeason('OTHER'), null);
 });
 
-test('buildCalendarUrl builds General Roman and National endpoints', () => {
+test('buildCalendarUrl builds General Roman and National liturgical-year endpoints', () => {
   assert.equal(
-    buildCalendarUrl(2026, 'GENERAL'),
-    `${LITCAL_API_BASE}/calendar/2026?year_type=CIVIL`,
+    buildCalendarUrl(2027, 'GENERAL'),
+    `${LITCAL_API_BASE}/calendar/2027`,
   );
   assert.equal(
-    buildCalendarUrl(2026, 'us'),
-    `${LITCAL_API_BASE}/calendar/nation/US/2026?year_type=CIVIL`,
+    buildCalendarUrl(2027, 'us'),
+    `${LITCAL_API_BASE}/calendar/nation/US/2027`,
   );
   assert.equal(buildMetadataUrl(), `${LITCAL_API_BASE}/calendars`);
   assert.throws(() => buildCalendarUrl(1969, 'US'), RangeError);
 });
 
-test('calendarCacheKey produces deterministic nation+year keys', () => {
-  assert.equal(calendarCacheKey(2026, 'us'), 'litcal:US:2026');
-  assert.equal(calendarCacheKey(2026), 'litcal:GENERAL:2026');
+test('calendarCacheKey produces deterministic nation+liturgicalYear keys', () => {
+  assert.equal(calendarCacheKey(2027, 'us'), 'litcal:US:2027');
+  assert.equal(calendarCacheKey(2027), 'litcal:GENERAL:2027');
 });
 
-test('indexCalendarResponse indexes events by date, sorts by grade, and skips vigils', () => {
+test('indexCalendarResponse indexes liturgical-year events across civil years, sorts by grade, and skips vigils', () => {
+  // Liturgical year 2027 begins on 2026-11-29 (1st Sunday of Advent) and runs
+  // into November 2027.
   const samplePayload = {
     settings: {
-      year: 2026,
+      year: 2027,
+      year_type: 'LITURGICAL',
       national_calendar: 'US',
       epiphany: 'SUNDAY_JAN2_JAN8',
       ascension: 'SUNDAY',
@@ -113,7 +116,7 @@ test('indexCalendarResponse indexes events by date, sorts by grade, and skips vi
   };
 
   const indexed = indexCalendarResponse(samplePayload, { fetchedAt: 1000 });
-  assert.equal(indexed.year, 2026);
+  assert.equal(indexed.year, 2027);
   assert.equal(indexed.nation, 'US');
   assert.deepEqual(indexed.rules, {
     epiphanyOnSunday: true,
@@ -152,25 +155,25 @@ test('parseAvailableNations extracts sorted unique two-letter codes', () => {
   assert.deepEqual(parseAvailableNations({}), []);
 });
 
-test('isCacheValidFor checks year, nation, and non-empty days', () => {
-  const valid = { year: 2026, nation: 'US', days: { '2026-01-01': [] } };
-  assert.equal(isCacheValidFor(valid, 2026, 'US'), true);
-  assert.equal(isCacheValidFor(valid, 2026, 'IT'), false);
-  assert.equal(isCacheValidFor(valid, 2025, 'US'), false);
-  assert.equal(isCacheValidFor({ year: 2026, nation: 'US', days: {} }, 2026, 'US'), false);
-  assert.equal(isCacheValidFor(null, 2026, 'US'), false);
+test('isCacheValidFor checks liturgical year, nation, and non-empty days', () => {
+  const valid = { year: 2027, nation: 'US', days: { '2026-12-06': [] } };
+  assert.equal(isCacheValidFor(valid, 2027, 'US'), true);
+  assert.equal(isCacheValidFor(valid, 2027, 'IT'), false);
+  assert.equal(isCacheValidFor(valid, 2026, 'US'), false);
+  assert.equal(isCacheValidFor({ year: 2027, nation: 'US', days: {} }, 2027, 'US'), false);
+  assert.equal(isCacheValidFor(null, 2027, 'US'), false);
 });
 
 test('fetchCalendar and fetchAvailableNations work with injected fetchImpl', async () => {
   const mockCalendarFetch = async (url, init) => {
-    assert.equal(url, `${LITCAL_API_BASE}/calendar/nation/US/2026?year_type=CIVIL`);
+    assert.equal(url, `${LITCAL_API_BASE}/calendar/nation/US/2027`);
     assert.equal(init.headers.Accept, 'application/json');
     return {
       ok: true,
       status: 200,
       async json() {
         return {
-          settings: { year: 2026, national_calendar: 'US' },
+          settings: { year: 2027, year_type: 'LITURGICAL', national_calendar: 'US' },
           litcal: [
             {
               event_key: 'Christmas',
@@ -188,11 +191,11 @@ test('fetchCalendar and fetchAvailableNations work with injected fetchImpl', asy
     };
   };
 
-  const cal = await fetchCalendar(2026, 'US', { fetchImpl: mockCalendarFetch });
+  const cal = await fetchCalendar(2027, 'US', { fetchImpl: mockCalendarFetch });
   assert.equal(cal.days['2026-12-25'][0].name, 'The Nativity of the Lord');
 
   const failingFetch = async () => ({ ok: false, status: 503 });
-  await assert.rejects(() => fetchCalendar(2026, 'US', { fetchImpl: failingFetch }), /HTTP 503/);
+  await assert.rejects(() => fetchCalendar(2027, 'US', { fetchImpl: failingFetch }), /HTTP 503/);
 
   const mockMetaFetch = async () => ({
     ok: true,

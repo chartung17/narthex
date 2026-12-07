@@ -8,7 +8,7 @@
 // with no direct browser.* dependencies, so every path can be unit-tested in Node.
 
 import { localDateKey } from './dates.js';
-import { COLORS, SEASONS, getLiturgicalDay } from './liturgical.js';
+import { COLORS, SEASONS, getLiturgicalDay, liturgicalCycles } from './liturgical.js';
 import { GENERAL_NATION, normalizeNation } from './settings.js';
 
 /**
@@ -17,7 +17,7 @@ import { GENERAL_NATION, normalizeNation } from './settings.js';
 export const LITCAL_API_BASE = 'https://litcal.johnromanodorazio.com/api/v5';
 
 /**
- * Storage key prefix for cached yearly calendars in browser.storage.local.
+ * Storage key prefix for cached liturgical-year calendars in browser.storage.local.
  */
 export const CACHE_KEY_PREFIX = 'litcal:';
 
@@ -75,33 +75,36 @@ export function normalizeApiSeason(value) {
 }
 
 /**
- * Returns the browser.storage.local key for a given nation and civil year.
+ * Returns the browser.storage.local key for a given nation and liturgical year.
  *
- * @param {number} year
+ * @param {number} liturgicalYear
  * @param {string} [nation=GENERAL_NATION]
  * @returns {string}
  */
-export function calendarCacheKey(year, nation = GENERAL_NATION) {
-  return `${CACHE_KEY_PREFIX}${normalizeNation(nation)}:${year}`;
+export function calendarCacheKey(liturgicalYear, nation = GENERAL_NATION) {
+  return `${CACHE_KEY_PREFIX}${normalizeNation(nation)}:${liturgicalYear}`;
 }
 
 /**
- * Builds the Liturgical Calendar API URL for a civil year and nation.
+ * Builds the Liturgical Calendar API URL for a liturgical year and nation.
+ * The API returns the liturgical year spanning from the First Sunday of Advent
+ * of `liturgicalYear - 1` through the Saturday after Christ the King of
+ * `liturgicalYear`.
  *
- * @param {number} year
+ * @param {number} liturgicalYear
  * @param {string} [nation=GENERAL_NATION]
  * @returns {string}
  */
-export function buildCalendarUrl(year, nation = GENERAL_NATION) {
-  if (!Number.isInteger(year) || year < 1970 || year > 9999) {
-    throw new RangeError(`Calendar year must be an integer between 1970 and 9999, got ${year}`);
+export function buildCalendarUrl(liturgicalYear, nation = GENERAL_NATION) {
+  if (!Number.isInteger(liturgicalYear) || liturgicalYear < 1970 || liturgicalYear > 9999) {
+    throw new RangeError(
+      `Liturgical year must be an integer between 1970 and 9999, got ${liturgicalYear}`,
+    );
   }
   const code = normalizeNation(nation);
-  const path =
-    code === GENERAL_NATION
-      ? `${LITCAL_API_BASE}/calendar/${year}`
-      : `${LITCAL_API_BASE}/calendar/nation/${code}/${year}`;
-  return `${path}?year_type=CIVIL`;
+  return code === GENERAL_NATION
+    ? `${LITCAL_API_BASE}/calendar/${liturgicalYear}`
+    : `${LITCAL_API_BASE}/calendar/nation/${code}/${liturgicalYear}`;
 }
 
 /**
@@ -115,7 +118,7 @@ export function buildMetadataUrl() {
 
 /**
  * Extracts and normalizes a compact per-day cache object from a raw LitCal API
- * `/calendar` response.
+ * `/calendar` response for a liturgical year.
  *
  * @param {any} payload
  * @param {{ year?: number, nation?: string, fetchedAt?: number }} [meta]
@@ -146,7 +149,9 @@ export function indexCalendarResponse(payload, meta = {}) {
 
   const year =
     meta.year ??
-    (apiSettings && Number.isInteger(apiSettings.year) ? apiSettings.year : new Date().getFullYear());
+    (apiSettings && Number.isInteger(apiSettings.year)
+      ? apiSettings.year
+      : liturgicalCycles().liturgicalYear);
   const nation = normalizeNation(
     meta.nation ?? apiSettings?.national_calendar ?? GENERAL_NATION,
   );
@@ -254,17 +259,17 @@ export function parseAvailableNations(payload) {
 }
 
 /**
- * Fetches and indexes a civil year's liturgical calendar from the API.
+ * Fetches and indexes a liturgical year's calendar from the API.
  *
- * @param {number} year
+ * @param {number} liturgicalYear
  * @param {string} [nation=GENERAL_NATION]
  * @param {{ fetchImpl?: typeof fetch, locale?: string }} [options]
  * @returns {Promise<ReturnType<typeof indexCalendarResponse>>}
  */
-export async function fetchCalendar(year, nation = GENERAL_NATION, options = {}) {
+export async function fetchCalendar(liturgicalYear, nation = GENERAL_NATION, options = {}) {
   const fetchImpl = options.fetchImpl ?? fetch;
   const locale = options.locale ?? 'en';
-  const url = buildCalendarUrl(year, nation);
+  const url = buildCalendarUrl(liturgicalYear, nation);
 
   const response = await fetchImpl(url, {
     headers: {
@@ -278,7 +283,7 @@ export async function fetchCalendar(year, nation = GENERAL_NATION, options = {})
   }
 
   const payload = await response.json();
-  return indexCalendarResponse(payload, { year, nation });
+  return indexCalendarResponse(payload, { year: liturgicalYear, nation });
 }
 
 /**
@@ -306,18 +311,19 @@ export async function fetchAvailableNations(options = {}) {
 }
 
 /**
- * Returns true if `cached` is a valid cached calendar matching `year` and `nation`.
+ * Returns true if `cached` is a valid cached calendar matching
+ * `liturgicalYear` and `nation`.
  *
  * @param {any} cached
- * @param {number} year
+ * @param {number} liturgicalYear
  * @param {string} [nation=GENERAL_NATION]
  * @returns {boolean}
  */
-export function isCacheValidFor(cached, year, nation = GENERAL_NATION) {
+export function isCacheValidFor(cached, liturgicalYear, nation = GENERAL_NATION) {
   return Boolean(
     cached &&
       typeof cached === 'object' &&
-      cached.year === year &&
+      cached.year === liturgicalYear &&
       cached.nation === normalizeNation(nation) &&
       cached.days &&
       typeof cached.days === 'object' &&
