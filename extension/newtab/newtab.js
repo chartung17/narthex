@@ -17,6 +17,13 @@ import {
   buildMassTimesUrl,
 } from '../lib/massfinder.js';
 import {
+  NOVENAS_STORAGE_KEY,
+  NOVENA_DAYS,
+  getNovenaStatus,
+  normalizeNovenas,
+  toggleNovenaDayPrayed,
+} from '../lib/novena.js';
+import {
   getPenitentialObservance,
   isHolyDayOfObligation,
 } from '../lib/reminders.js';
@@ -49,6 +56,8 @@ const rosaryDecadesEl = document.getElementById('rosary-decades');
 const hoursListEl = document.getElementById('hours-list');
 const findMassBtn = document.getElementById('find-mass-btn');
 const massFinderNoteEl = document.getElementById('massfinder-note');
+const novenasSection = document.getElementById('novenas-section');
+const novenasListEl = document.getElementById('novenas-list');
 const calendarInfoEl = document.getElementById('calendar-info');
 const openSettingsBtn = document.getElementById('open-settings');
 
@@ -187,12 +196,74 @@ async function render(now = new Date()) {
       ? 'Uses your approximate location on masstimes.org.'
       : 'Opens masstimes.org (enable approximate location in Settings for nearby results).';
 
+  // Active novenas.
+  await renderActiveNovenas(now);
+
   // Footer calendar label.
   const calendarLabel = formatNationLabel(settings.nation);
   calendarInfoEl.textContent =
     day.source === 'offline'
       ? `${calendarLabel} (offline)`
       : calendarLabel;
+}
+
+/**
+ * Renders active novenas on the new tab page with a one-click mark-prayed toggle.
+ *
+ * @param {Date} now
+ */
+async function renderActiveNovenas(now) {
+  const stored = await browser.storage.sync.get({ [NOVENAS_STORAGE_KEY]: [] });
+  const novenas = normalizeNovenas(stored[NOVENAS_STORAGE_KEY]);
+  const active = novenas
+    .map((novena) => ({ novena, status: getNovenaStatus(novena, now) }))
+    .filter(({ status }) => status.state === 'active');
+
+  novenasListEl.replaceChildren();
+  if (active.length === 0) {
+    novenasSection.hidden = true;
+    return;
+  }
+
+  for (const { novena, status } of active) {
+    const li = document.createElement('li');
+    li.className = 'newtab__novena-item';
+
+    const info = document.createElement('div');
+    info.className = 'newtab__novena-info';
+
+    const title = document.createElement('span');
+    title.className = 'newtab__novena-title';
+    title.textContent = `${novena.title} — Day ${status.dayNumber} of ${NOVENA_DAYS}`;
+    info.append(title);
+
+    if (novena.intention) {
+      const sub = document.createElement('span');
+      sub.className = 'newtab__novena-sub';
+      sub.textContent = novena.intention;
+      info.append(sub);
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'newtab__action-btn';
+    btn.textContent = status.prayedToday ? 'Prayed today' : 'Mark prayed';
+    btn.addEventListener('click', async () => {
+      const current = await browser.storage.sync.get({ [NOVENAS_STORAGE_KEY]: [] });
+      const updated = normalizeNovenas(current[NOVENAS_STORAGE_KEY]).map((item) =>
+        item.id === novena.id
+          ? toggleNovenaDayPrayed(item, status.dayNumber)
+          : item,
+      );
+      await browser.storage.sync.set({ [NOVENAS_STORAGE_KEY]: updated });
+      await renderActiveNovenas(now);
+    });
+
+    li.append(info, btn);
+    novenasListEl.append(li);
+  }
+
+  novenasSection.hidden = false;
 }
 
 /**

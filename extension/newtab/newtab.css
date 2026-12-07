@@ -195,6 +195,42 @@
   font-size: 0.9rem;
 }
 
+.newtab__novenas {
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+}
+
+.newtab__novenas-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.newtab__novena-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.newtab__novena-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.newtab__novena-title {
+  color: var(--narthex-text);
+}
+
+.newtab__novena-sub {
+  color: var(--narthex-muted);
+  font-size: 0.9rem;
+}
+
 .newtab__footer {
   margin-top: 0.5rem;
   padding-top: 1.25rem;

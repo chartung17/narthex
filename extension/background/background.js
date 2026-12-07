@@ -18,6 +18,12 @@ import {
 } from '../lib/litcal.js';
 import { liturgicalCycles } from '../lib/liturgical.js';
 import {
+  NOVENAS_STORAGE_KEY,
+  buildNovenaNotification,
+  nextNovenaReminder,
+  normalizeNovenas,
+} from '../lib/novena.js';
+import {
   buildOmniboxSuggestions,
   resolveOmniboxInput,
 } from '../lib/omnibox.js';
@@ -34,9 +40,44 @@ import { buildFirefoxTheme, resolveThemeColor } from '../lib/theme.js';
 const MIDNIGHT_ALARM = 'narthex-midnight';
 const ANGELUS_ALARM_PREFIX = 'narthex-angelus:';
 const DIVINE_MERCY_ALARM = 'narthex-divine-mercy';
+const NOVENA_ALARM_PREFIX = 'narthex-novena:';
 const LAST_NOTICE_DATE_KEY = 'narthex:lastNoticeDate';
 const BIBLE_HOVER_SCRIPT_ID = 'narthex-bible-hover';
 const BIBLE_HOVER_ORIGINS = { origins: ['<all_urls>'] };
+
+/**
+ * Reads and normalizes the user's novenas from browser.storage.sync.
+ *
+ * @returns {Promise<import('../lib/novena.js').Novena[]>}
+ */
+async function readNovenas() {
+  const stored = await browser.storage.sync.get({ [NOVENAS_STORAGE_KEY]: [] });
+  return normalizeNovenas(stored[NOVENAS_STORAGE_KEY]);
+}
+
+/**
+ * Synchronizes daily novena reminder alarms with active novenas in storage.
+ *
+ * @returns {Promise<void>}
+ */
+async function syncNovenaAlarms() {
+  const novenas = await readNovenas();
+  const existing = await browser.alarms.getAll();
+  const toClear = existing.filter((alarm) =>
+    alarm.name.startsWith(NOVENA_ALARM_PREFIX),
+  );
+  await Promise.all(toClear.map((alarm) => browser.alarms.clear(alarm.name)));
+
+  const now = new Date();
+  for (const novena of novenas) {
+    const next = nextNovenaReminder(novena, now);
+    if (next) {
+      await browser.alarms.create(`${NOVENA_ALARM_PREFIX}${novena.id}`, {
+        when: next.getTime(),
+      });
+    }
+  }
+}
 
 /**
  * Loads the bundled public-domain Douay-Rheims Bible JSON on demand.
@@ -305,6 +346,7 @@ browser.runtime.onInstalled.addListener(({ reason }) => {
   console.info(`Narthex installed (${reason}).`);
   scheduleMidnightAlarm();
   syncReminderAlarms();
+  syncNovenaAlarms();
   syncBibleHoverScript();
   applyCurrentTheme();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
@@ -313,6 +355,7 @@ browser.runtime.onInstalled.addListener(({ reason }) => {
 browser.runtime.onStartup.addListener(() => {
   scheduleMidnightAlarm();
   syncReminderAlarms();
+  syncNovenaAlarms();
   syncBibleHoverScript();
   applyCurrentTheme();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
@@ -323,6 +366,7 @@ browser.alarms.onAlarm.addListener(async (alarm) => {
     await scheduleMidnightAlarm();
     await ensureCalendarCached();
     await syncReminderAlarms();
+    await syncNovenaAlarms();
     await maybeSendDailyNotices();
     return;
   }
@@ -356,6 +400,25 @@ browser.alarms.onAlarm.addListener(async (alarm) => {
       const when = nextLocalOccurrence(DIVINE_MERCY_TIME).getTime();
       await browser.alarms.create(DIVINE_MERCY_ALARM, { when });
     }
+    return;
+  }
+
+  if (alarm.name.startsWith(NOVENA_ALARM_PREFIX)) {
+    const novenaId = alarm.name.slice(NOVENA_ALARM_PREFIX.length);
+    const novenas = await readNovenas();
+    const novena = novenas.find((item) => item.id === novenaId);
+    if (!novena) {
+      return;
+    }
+    const now = new Date();
+    const notice = buildNovenaNotification(novena, now);
+    if (notice) {
+      await showNotification(notice.id, notice.title, notice.message);
+    }
+    const next = nextNovenaReminder(novena, now);
+    if (next) {
+      await browser.alarms.create(alarm.name, { when: next.getTime() });
+    }
   }
 });
 
@@ -381,6 +444,9 @@ browser.storage.onChanged.addListener((changes, areaName) => {
   }
   if (changes.bibleHoverEnabled) {
     syncBibleHoverScript();
+  }
+  if (changes[NOVENAS_STORAGE_KEY]) {
+    syncNovenaAlarms();
   }
 });
 

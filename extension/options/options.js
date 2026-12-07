@@ -2,6 +2,16 @@
 
 import { NATIONS_CACHE_KEY } from '../lib/litcal.js';
 import {
+  DEFAULT_NOVENA_TIME,
+  NOVENAS_STORAGE_KEY,
+  NOVENA_DAYS,
+  NOVENA_PRESETS,
+  createNovena,
+  getNovenaStatus,
+  normalizeNovenas,
+  toggleNovenaDayPrayed,
+} from '../lib/novena.js';
+import {
   DEFAULT_SETTINGS,
   FALLBACK_NATIONS,
   buildNationOptions,
@@ -33,6 +43,13 @@ const holyDayNoticesEnabledInput = document.getElementById('holy-day-notices-ena
 const remindersStatusEl = document.getElementById('reminders-status');
 const bibleHoverEnabledInput = document.getElementById('bible-hover-enabled');
 const bibleHoverStatusEl = document.getElementById('bible-hover-status');
+const novenaForm = document.getElementById('novena-form');
+const novenaTitleInput = document.getElementById('novena-title');
+const novenaIntentionInput = document.getElementById('novena-intention');
+const novenaTimeInput = document.getElementById('novena-time');
+const novenaPresetsList = document.getElementById('novena-presets');
+const novenaStatusEl = document.getElementById('novena-status');
+const novenaListEl = document.getElementById('novena-list');
 const versionEl = document.getElementById('version');
 
 const LOCATION_PERMISSION = {
@@ -174,8 +191,130 @@ async function init() {
 
   bibleHoverEnabledInput.checked = settings.bibleHoverEnabled && hasBibleHoverPerm;
 
+  renderNovenaPresets();
+  await loadAndRenderNovenas();
+
   await refreshThemePreview();
 }
+
+function renderNovenaPresets() {
+  novenaPresetsList.replaceChildren();
+  for (const preset of NOVENA_PRESETS) {
+    const option = document.createElement('option');
+    option.value = preset;
+    novenaPresetsList.append(option);
+  }
+}
+
+async function loadAndRenderNovenas() {
+  const stored = await browser.storage.sync.get({ [NOVENAS_STORAGE_KEY]: [] });
+  const novenas = normalizeNovenas(stored[NOVENAS_STORAGE_KEY]);
+  renderNovenas(novenas);
+}
+
+/**
+ * Renders the user's novenas with day progress, mark-prayed, and remove buttons.
+ *
+ * @param {import('../lib/novena.js').Novena[]} novenas
+ */
+function renderNovenas(novenas) {
+  novenaListEl.replaceChildren();
+  const now = new Date();
+
+  for (const novena of novenas) {
+    const status = getNovenaStatus(novena, now);
+    const li = document.createElement('li');
+    li.className = 'options__novena-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'options__novena-meta';
+
+    const title = document.createElement('strong');
+    title.textContent = novena.title;
+    meta.append(title);
+
+    if (novena.intention) {
+      const intention = document.createElement('span');
+      intention.className = 'options__hint';
+      intention.textContent = `Intention: ${novena.intention}`;
+      meta.append(intention);
+    }
+
+    const detail = document.createElement('span');
+    detail.className = 'options__hint';
+    if (status.state === 'completed') {
+      detail.textContent = `Completed (${status.completedCount} of ${NOVENA_DAYS} days prayed)`;
+    } else if (status.state === 'upcoming') {
+      detail.textContent = `Starts ${novena.startDate} · Reminder at ${novena.reminderTime}`;
+    } else {
+      detail.textContent = `Day ${status.dayNumber} of ${NOVENA_DAYS} · Reminder at ${novena.reminderTime}`;
+    }
+    meta.append(detail);
+
+    const actions = document.createElement('div');
+    actions.className = 'options__novena-actions';
+
+    if (status.state === 'active') {
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'options__btn';
+      toggleBtn.textContent = status.prayedToday
+        ? `Day ${status.dayNumber} prayed`
+        : `Mark Day ${status.dayNumber} prayed`;
+      toggleBtn.addEventListener('click', async () => {
+        const stored = await browser.storage.sync.get({ [NOVENAS_STORAGE_KEY]: [] });
+        const list = normalizeNovenas(stored[NOVENAS_STORAGE_KEY]).map((item) =>
+          item.id === novena.id
+            ? toggleNovenaDayPrayed(item, status.dayNumber)
+            : item,
+        );
+        await browser.storage.sync.set({ [NOVENAS_STORAGE_KEY]: list });
+        renderNovenas(list);
+      });
+      actions.append(toggleBtn);
+    }
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'options__btn options__btn--muted';
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', async () => {
+      const stored = await browser.storage.sync.get({ [NOVENAS_STORAGE_KEY]: [] });
+      const list = normalizeNovenas(stored[NOVENAS_STORAGE_KEY]).filter(
+        (item) => item.id !== novena.id,
+      );
+      await browser.storage.sync.set({ [NOVENAS_STORAGE_KEY]: list });
+      novenaStatusEl.textContent = `Removed "${novena.title}".`;
+      renderNovenas(list);
+    });
+    actions.append(removeBtn);
+
+    li.append(meta, actions);
+    novenaListEl.append(li);
+  }
+}
+
+novenaForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const title = novenaTitleInput.value.trim();
+  if (!title) {
+    return;
+  }
+  const novena = createNovena({
+    title,
+    intention: novenaIntentionInput.value.trim(),
+    reminderTime: novenaTimeInput.value || DEFAULT_NOVENA_TIME,
+  });
+
+  const stored = await browser.storage.sync.get({ [NOVENAS_STORAGE_KEY]: [] });
+  const list = [novena, ...normalizeNovenas(stored[NOVENAS_STORAGE_KEY])];
+  await browser.storage.sync.set({ [NOVENAS_STORAGE_KEY]: list });
+
+  novenaTitleInput.value = '';
+  novenaIntentionInput.value = '';
+  novenaStatusEl.textContent = `Started "${novena.title}" (Day 1 of ${NOVENA_DAYS}, daily reminder at ${novena.reminderTime}).`;
+  renderNovenas(list);
+});
 
 nationSelect.addEventListener('change', async () => {
   const nation = normalizeNation(nationSelect.value);
