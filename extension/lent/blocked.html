@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paused for Lent — Narthex</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="blocked.css">
+</head>
+<body>
+  <main class="lent-blocked">
+    <section class="lent-blocked__card" aria-labelledby="lent-heading">
+      <p class="lent-blocked__eyebrow">Narthex · Lent mode</p>
+      <h1 class="lent-blocked__title" id="lent-heading">Paused for Lent</h1>
+      <p class="lent-blocked__message" id="lent-message">
+        You chose to give up this site for Lent.
+      </p>
+      <div class="lent-blocked__actions">
+        <button class="lent-blocked__btn lent-blocked__btn--primary" type="button" id="open-settings-btn">
+          Open Lent settings
+        </button>
+        <button class="lent-blocked__btn" type="button" id="disable-lent-btn">
+          Turn off Lent mode
+        </button>
+      </div>
+      <p class="lent-blocked__status" id="lent-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>

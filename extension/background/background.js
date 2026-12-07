@@ -8,6 +8,12 @@
 import { findBibleReferences, lookupPassage } from '../lib/bible.js';
 import { localDateKey, nextLocalMidnight } from '../lib/dates.js';
 import {
+  LENT_RULE_ID_BASE,
+  buildLentBlockingRules,
+  isLentBlockingActive,
+  siteHostPermissions,
+} from '../lib/lent.js';
+import {
   CACHE_KEY_PREFIX,
   NATIONS_CACHE_KEY,
   calendarCacheKey,
@@ -131,6 +137,41 @@ async function syncBibleHoverScript() {
       ids: [BIBLE_HOVER_SCRIPT_ID],
     });
   }
+}
+
+/**
+ * Synchronizes Manifest V3 declarativeNetRequest dynamic rules for Lent mode.
+ * Clears all Lent rules when Lent mode is off, outside Ash Wednesday through
+ * Holy Saturday, or on Sundays when `lentAllowSundays` is enabled.
+ *
+ * @returns {Promise<void>}
+ */
+async function syncLentBlockingRules() {
+  const settings = await readSettings();
+  const existing = await browser.declarativeNetRequest.getDynamicRules();
+  const removeRuleIds = existing
+    .filter((rule) => rule.id >= LENT_RULE_ID_BASE)
+    .map((rule) => rule.id);
+
+  let addRules = [];
+  if (isLentBlockingActive(settings)) {
+    const redirectDomains = new Set();
+    for (const site of settings.lentSites) {
+      const origins = siteHostPermissions(site);
+      const granted = await browser.permissions
+        .contains({ origins })
+        .catch(() => false);
+      if (granted) {
+        redirectDomains.add(site);
+      }
+    }
+    addRules = buildLentBlockingRules(settings.lentSites, { redirectDomains });
+  }
+
+  await browser.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds,
+    addRules,
+  });
 }
 
 /**
@@ -348,6 +389,7 @@ browser.runtime.onInstalled.addListener(({ reason }) => {
   syncReminderAlarms();
   syncNovenaAlarms();
   syncBibleHoverScript();
+  syncLentBlockingRules();
   applyCurrentTheme();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
@@ -357,6 +399,7 @@ browser.runtime.onStartup.addListener(() => {
   syncReminderAlarms();
   syncNovenaAlarms();
   syncBibleHoverScript();
+  syncLentBlockingRules();
   applyCurrentTheme();
   ensureCalendarCached().then(() => maybeSendDailyNotices());
 });
@@ -367,6 +410,7 @@ browser.alarms.onAlarm.addListener(async (alarm) => {
     await ensureCalendarCached();
     await syncReminderAlarms();
     await syncNovenaAlarms();
+    await syncLentBlockingRules();
     await maybeSendDailyNotices();
     return;
   }
@@ -448,10 +492,18 @@ browser.storage.onChanged.addListener((changes, areaName) => {
   if (changes[NOVENAS_STORAGE_KEY]) {
     syncNovenaAlarms();
   }
+  if (changes.lentModeEnabled || changes.lentAllowSundays || changes.lentSites) {
+    syncLentBlockingRules();
+  }
+});
+
+browser.permissions.onAdded.addListener(() => {
+  syncLentBlockingRules();
 });
 
 browser.permissions.onRemoved.addListener(() => {
   syncBibleHoverScript();
+  syncLentBlockingRules();
 });
 
 browser.runtime.onMessage.addListener((message) => {
@@ -463,6 +515,9 @@ browser.runtime.onMessage.addListener((message) => {
   }
   if (message.type === 'apply-theme') {
     return applyCurrentTheme();
+  }
+  if (message.type === 'sync-lent-rules') {
+    return syncLentBlockingRules();
   }
   if (message.type === 'find-bible-refs' && Array.isArray(message.texts)) {
     return Promise.resolve(message.texts.map((t) => findBibleReferences(t)));

@@ -1,0 +1,75 @@
+.lent-blocked {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+}
+
+.lent-blocked__card {
+  width: 100%;
+  max-width: 32rem;
+  padding: 2.25rem 2rem;
+  border: 1px solid var(--narthex-border);
+  border-radius: 12px;
+  background: var(--narthex-surface);
+  text-align: center;
+}
+
+.lent-blocked__eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--narthex-muted);
+}
+
+.lent-blocked__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.lent-blocked__message {
+  margin: 0 0 1.75rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--narthex-muted);
+}
+
+.lent-blocked__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.lent-blocked__btn {
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--narthex-fg);
+  background: transparent;
+  border: 1px solid var(--narthex-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lent-blocked__btn:hover {
+  border-color: var(--narthex-accent);
+}
+
+.lent-blocked__btn--primary {
+  color: #ffffff;
+  background: var(--narthex-accent);
+  border-color: var(--narthex-accent);
+}
+
+.lent-blocked__btn--primary:hover {
+  opacity: 0.92;
+}
+
+.lent-blocked__status {
+  margin: 1rem 0 0;
+  min-height: 1.3em;
+  font-size: 0.9rem;
+  color: var(--narthex-muted);
+}

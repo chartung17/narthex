@@ -8,52 +8,47 @@ page, and helps you keep a rhythm of prayer while you work.
 **Status:** early development. Not yet available on addons.mozilla.org.
 Firefox desktop 153 or later.
 
-## Roadmap
+## Features
 
-Phases are listed in the order they will be built. Each phase builds on the
-ones before it.
-
-- [x] **0. Scaffolding.** Manifest V3 extension skeleton, placeholder new tab
-  and settings pages, web-ext tooling, unit tests, CI, and project docs.
-- [x] **1. Liturgical calendar engine.** Compute Easter, season boundaries,
-  Sundays and default liturgical colors on the device, so the core works
-  offline. Fetch the saints and celebrations for the user's nation from the
-  [Liturgical Calendar API](https://litcal.johnromanodorazio.com) and cache
-  them once a year. Add a nation setting.
-- [x] **2. Liturgical theming.** Browser colors follow the day's liturgical
-  color (violet, white, red, green, and rose on Gaudete and Laetare Sundays),
-  updating at local midnight. Optional gold for solemnities and black for All
-  Souls. Readable text on every color, and an off switch.
-- [x] **3. New tab page.** Today's celebration and season, the saint of the
-  day, a link to the day's readings (USCCB in the United States, Universalis
-  elsewhere), the Rosary mysteries of the day, and Liturgy of the Hours links.
-  **First public release (v0.1).**
-- [x] **4. Mass and confession finder.** Optional, opt-in use of your location
-  (rounded before use) to open nearby Mass and confession times on
-  masstimes.org.
-- [x] **5. Reminders and notices.** Angelus (Regina Caeli during Eastertide)
-  at times you choose, an optional 3 p.m. Divine Mercy reminder, and notices
-  for days of fasting and abstinence and holy days of obligation, following
-  your nation's rules.
-- [x] **6. Address-bar lookups.** One keyword for quick references, for
-  example `nx ccc 1234` (Catechism paragraph), `nx jn 3:16` (Bible verse), and
-  lookups for canon law, New Advent and vatican.va.
-- [x] **7. Bible-reference hover.** Hover over a Bible reference on any page
-  to read the passage, using the public-domain Douay-Rheims translation. Access
-  to websites is requested only when you turn this feature on.
-- [x] **8. Novena tracker.** Start a novena and get a reminder each of the
-  nine days.
-- [ ] **9. Lent mode.** Choose sites to give up for Lent; Narthex blocks them
-  from Ash Wednesday until Easter, with an option to allow them on Sundays.
-  You choose the sites and can turn it off at any time.
-
-**Later ideas:** Extraordinary Form calendar, Latin word lookup, parish
-bulletin feeds, Spanish translation, Firefox for Android.
+- **Liturgical calendar engine.** Computes Easter, season boundaries, Sundays,
+  and default liturgical colors offline on your device. Fetches saints and
+  celebrations for your chosen nation from the
+  [Liturgical Calendar API](https://litcal.johnromanodorazio.com) and caches
+  them once per liturgical year.
+- **Liturgical browser theming.** Automatically updates Firefox's colors to
+  match the day's liturgical color (violet, white, red, green, and rose on
+  Gaudete and Laetare Sundays) at local midnight, with optional gold for
+  solemnities, optional black for All Souls' Day, WCAG AA contrast on every
+  color, and an off switch.
+- **Daily new tab page.** Displays today's celebration, liturgical season,
+  saint of the day, links to the day's readings (USCCB in the United States,
+  Universalis elsewhere), the Rosary mysteries for the day, Liturgy of the
+  Hours links, and any active novenas.
+- **Mass and confession finder.** Opens nearby Mass and confession times on
+  masstimes.org, with an optional, off-by-default setting to share your
+  approximate location.
+- **Prayer reminders and notices.** Customizable Angelus reminders (switching
+  automatically to the Regina Caeli during Easter Time), an optional 3:00 p.m.
+  Divine Mercy reminder, and daily notices for days of fasting and abstinence
+  and holy days of obligation following your nation's rules.
+- **Address-bar lookups.** Type `nx` in the Firefox address bar for quick
+  references: Catechism paragraphs (`nx ccc 1234`), Bible passages
+  (`nx jn 3:16`), Code of Canon Law (`nx cic 1251`), New Advent (`nx na`), and
+  vatican.va (`nx vat`).
+- **Bible-reference hover.** Opt-in hover tooltips that display Bible passages
+  inline on web pages using the public-domain Douay-Rheims translation. Website
+  access is requested only when you turn this feature on.
+- **Novena tracker.** Start any nine-day novena with an optional intention and
+  daily reminder time, track progress day by day, and mark today's prayer
+  complete from Settings or the new tab page.
+- **Lent mode.** Choose websites to give up for Lent; Narthex blocks them from
+  Ash Wednesday until Easter Sunday, with an option to allow them on Sundays.
+  You choose the sites and can turn Lent mode off at any time.
 
 ### Out of scope
 
 Narthex is an extension, not a browser, and does not do content filtering.
-These are deliberately not planned: SafeSearch or YouTube Restricted Mode
+These are deliberately excluded: SafeSearch or YouTube Restricted Mode
 enforcement, accountability reporting, DNS changes, and any analytics or
 tracking.
 

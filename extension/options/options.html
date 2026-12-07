@@ -240,6 +240,54 @@
       <ul class="options__novena-list" id="novena-list"></ul>
     </section>
 
+    <section class="options__section" aria-labelledby="lent-heading">
+      <h2 class="options__subheading" id="lent-heading">Lent mode</h2>
+      <p class="options__hint">
+        Choose websites to give up for Lent. Narthex blocks them from Ash Wednesday
+        until Easter Sunday, and you can turn Lent mode off at any time.
+      </p>
+
+      <div class="options__checks">
+        <label class="options__check">
+          <input type="checkbox" id="lent-mode-enabled" name="lentModeEnabled">
+          <span>
+            <strong>Enable Lent mode</strong>
+            <span class="options__hint">
+              Block the sites below during Lent (Ash Wednesday through Holy Saturday).
+            </span>
+          </span>
+        </label>
+
+        <label class="options__check">
+          <input type="checkbox" id="lent-allow-sundays" name="lentAllowSundays">
+          <span>
+            <strong>Allow blocked sites on Sundays</strong>
+            <span class="options__hint">
+              Pause blocking on Sundays in Lent, resuming Monday morning.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <form class="options__lent-form" id="lent-site-form">
+        <label class="options__label" for="lent-site-input">Website to give up</label>
+        <div class="options__lent-row">
+          <input
+            class="options__input"
+            type="text"
+            id="lent-site-input"
+            name="site"
+            placeholder="e.g. reddit.com"
+            autocomplete="off"
+          >
+          <button class="options__btn" type="submit">Add site</button>
+        </div>
+      </form>
+
+      <p class="options__status" id="lent-status" role="status" aria-live="polite"></p>
+      <ul class="options__lent-list" id="lent-sites-list"></ul>
+    </section>
+
     <p class="options__version" id="version"></p>
   </main>
 </body>

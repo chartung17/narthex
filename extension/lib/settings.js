@@ -67,6 +67,68 @@ export function normalizeTimeList(values) {
 }
 
 /**
+ * Normalizes a user-entered website domain or URL to a bare lowercase hostname
+ * without a leading `www.`, or returns `null` if invalid.
+ *
+ * @param {unknown} value
+ * @returns {string | null}
+ */
+export function normalizeSiteEntry(value) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  let candidate = trimmed;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate)) {
+    candidate = `https://${candidate}`;
+  }
+
+  let hostname;
+  try {
+    hostname = new URL(candidate).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+
+  hostname = hostname.replace(/^www\./, '').replace(/\.$/, '');
+  if (
+    !hostname ||
+    hostname.length > 253 ||
+    /^\d+(?:\.\d+)*$/.test(hostname) ||
+    !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(
+      hostname,
+    )
+  ) {
+    return null;
+  }
+  return hostname;
+}
+
+/**
+ * Validates, normalizes, deduplicates, and sorts a list of blocked site domains.
+ *
+ * @param {unknown} values
+ * @returns {string[]}
+ */
+export function normalizeLentSites(values) {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+  const seen = new Set();
+  for (const item of values) {
+    const normalized = normalizeSiteEntry(item);
+    if (normalized) {
+      seen.add(normalized);
+    }
+  }
+  return [...seen].sort();
+}
+
+/**
  * Default user settings.
  *
  * @type {Readonly<{
@@ -81,6 +143,9 @@ export function normalizeTimeList(values) {
  *   fastingNoticesEnabled: boolean,
  *   holyDayNoticesEnabled: boolean,
  *   bibleHoverEnabled: boolean,
+ *   lentModeEnabled: boolean,
+ *   lentAllowSundays: boolean,
+ *   lentSites: readonly string[],
  * }>}
  */
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -95,6 +160,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   fastingNoticesEnabled: false,
   holyDayNoticesEnabled: false,
   bibleHoverEnabled: false,
+  lentModeEnabled: false,
+  lentAllowSundays: true,
+  lentSites: Object.freeze([]),
 });
 
 /**
@@ -134,6 +202,9 @@ export function normalizeNation(value) {
  *   fastingNoticesEnabled: boolean,
  *   holyDayNoticesEnabled: boolean,
  *   bibleHoverEnabled: boolean,
+ *   lentModeEnabled: boolean,
+ *   lentAllowSundays: boolean,
+ *   lentSites: string[],
  * }}
  */
 export function normalizeSettings(raw) {
@@ -177,6 +248,15 @@ export function normalizeSettings(raw) {
       typeof source.bibleHoverEnabled === 'boolean'
         ? source.bibleHoverEnabled
         : DEFAULT_SETTINGS.bibleHoverEnabled,
+    lentModeEnabled:
+      typeof source.lentModeEnabled === 'boolean'
+        ? source.lentModeEnabled
+        : DEFAULT_SETTINGS.lentModeEnabled,
+    lentAllowSundays:
+      typeof source.lentAllowSundays === 'boolean'
+        ? source.lentAllowSundays
+        : DEFAULT_SETTINGS.lentAllowSundays,
+    lentSites: normalizeLentSites(source.lentSites),
   };
 }
 

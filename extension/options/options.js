@@ -1,5 +1,11 @@
 // Settings page: manages the user's liturgical calendar and theming preferences.
 
+import {
+  getLentModeStatus,
+  normalizeLentSites,
+  normalizeSiteEntry,
+  siteHostPermissions,
+} from '../lib/lent.js';
 import { NATIONS_CACHE_KEY } from '../lib/litcal.js';
 import {
   DEFAULT_NOVENA_TIME,
@@ -50,6 +56,12 @@ const novenaTimeInput = document.getElementById('novena-time');
 const novenaPresetsList = document.getElementById('novena-presets');
 const novenaStatusEl = document.getElementById('novena-status');
 const novenaListEl = document.getElementById('novena-list');
+const lentModeEnabledInput = document.getElementById('lent-mode-enabled');
+const lentAllowSundaysInput = document.getElementById('lent-allow-sundays');
+const lentSiteForm = document.getElementById('lent-site-form');
+const lentSiteInput = document.getElementById('lent-site-input');
+const lentStatusEl = document.getElementById('lent-status');
+const lentSitesListEl = document.getElementById('lent-sites-list');
 const versionEl = document.getElementById('version');
 
 const LOCATION_PERMISSION = {
@@ -190,6 +202,12 @@ async function init() {
   holyDayNoticesEnabledInput.checked = settings.holyDayNoticesEnabled;
 
   bibleHoverEnabledInput.checked = settings.bibleHoverEnabled && hasBibleHoverPerm;
+
+  lentModeEnabledInput.checked = settings.lentModeEnabled;
+  lentAllowSundaysInput.checked = settings.lentAllowSundays;
+  lentAllowSundaysInput.disabled = !settings.lentModeEnabled;
+  renderLentSites(settings.lentSites);
+  updateLentStatus(settings);
 
   renderNovenaPresets();
   await loadAndRenderNovenas();
@@ -435,6 +453,133 @@ bibleHoverEnabledInput.addEventListener('change', async () => {
     bibleHoverStatusEl.textContent =
       'Disabled. Website access permission removed.';
   }
+});
+
+/**
+ * Formats a YYYY-MM-DD local date key as a readable date (e.g. "February 18").
+ *
+ * @param {string} dateKey
+ * @returns {string}
+ */
+function formatShortDate(dateKey) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+/**
+ * Updates the Lent mode status line based on current settings and local date.
+ *
+ * @param {{ lentModeEnabled: boolean, lentAllowSundays: boolean, lentSites: string[] }} settings
+ */
+function updateLentStatus(settings) {
+  const status = getLentModeStatus(settings);
+  if (!status.enabled) {
+    lentStatusEl.textContent = 'Lent mode is off.';
+    return;
+  }
+  if (status.siteCount === 0) {
+    lentStatusEl.textContent = 'Lent mode is on. Add at least one website to block during Lent.';
+    return;
+  }
+  const siteWord = status.siteCount === 1 ? 'site' : 'sites';
+  if (status.active) {
+    lentStatusEl.textContent =
+      `Lent mode is active — blocking ${status.siteCount} ${siteWord} until Easter (${formatShortDate(status.easter)}).`;
+  } else if (status.pausedForSunday) {
+    lentStatusEl.textContent =
+      'Lent mode is paused for Sunday — blocking resumes Monday.';
+  } else {
+    lentStatusEl.textContent =
+      `Lent mode is ready — will block ${status.siteCount} ${siteWord} from Ash Wednesday (${formatShortDate(status.ashWednesday)}) until Easter (${formatShortDate(status.easter)}).`;
+  }
+}
+
+/**
+ * Renders the user's Lent mode blocked sites list.
+ *
+ * @param {string[]} sites
+ */
+function renderLentSites(sites) {
+  lentSitesListEl.replaceChildren();
+  for (const site of sites) {
+    const li = document.createElement('li');
+    li.className = 'options__lent-item';
+
+    const label = document.createElement('span');
+    label.textContent = site;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'options__btn options__btn--muted';
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', async () => {
+      const stored = await browser.storage.sync.get(DEFAULT_SETTINGS);
+      const current = normalizeSettings(stored);
+      const nextSites = current.lentSites.filter((item) => item !== site);
+      const updated = { ...current, lentSites: nextSites };
+      await browser.storage.sync.set({ lentSites: nextSites });
+      renderLentSites(nextSites);
+      updateLentStatus(updated);
+    });
+
+    li.append(label, removeBtn);
+    lentSitesListEl.append(li);
+  }
+}
+
+async function handleLentToggleChange() {
+  lentAllowSundaysInput.disabled = !lentModeEnabledInput.checked;
+  const stored = await browser.storage.sync.get(DEFAULT_SETTINGS);
+  const current = normalizeSettings(stored);
+  const updated = {
+    ...current,
+    lentModeEnabled: lentModeEnabledInput.checked,
+    lentAllowSundays: lentAllowSundaysInput.checked,
+  };
+  await browser.storage.sync.set({
+    lentModeEnabled: updated.lentModeEnabled,
+    lentAllowSundays: updated.lentAllowSundays,
+  });
+  updateLentStatus(updated);
+}
+
+lentModeEnabledInput.addEventListener('change', handleLentToggleChange);
+lentAllowSundaysInput.addEventListener('change', handleLentToggleChange);
+
+lentSiteForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const site = normalizeSiteEntry(lentSiteInput.value);
+  if (!site) {
+    lentStatusEl.textContent = 'Please enter a valid website domain (for example, reddit.com).';
+    return;
+  }
+
+  // Request per-site host permission so Firefox can display Narthex's Lent
+  // mode notice page; if declined, Narthex still blocks the site cleanly.
+  const origins = siteHostPermissions(site);
+  if (origins.length > 0) {
+    try {
+      const hasPerm = await browser.permissions.contains({ origins });
+      if (!hasPerm) {
+        await browser.permissions.request({ origins });
+      }
+    } catch {
+      // Fall back to plain blocking without host permission.
+    }
+  }
+
+  const stored = await browser.storage.sync.get(DEFAULT_SETTINGS);
+  const current = normalizeSettings(stored);
+  const nextSites = normalizeLentSites([...current.lentSites, site]);
+  const updated = { ...current, lentSites: nextSites };
+  await browser.storage.sync.set({ lentSites: nextSites });
+
+  lentSiteInput.value = '';
+  renderLentSites(nextSites);
+  updateLentStatus(updated);
 });
 
 init();
