@@ -1,34 +1,46 @@
 .newtab {
-  min-height: 100vh;
-  max-width: 46rem;
+  max-width: 60rem;
   margin: 0 auto;
-  padding: 3rem 1.75rem 2rem;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2.25rem;
+  padding: 2.75rem 1.75rem 3.5rem;
 }
 
-.newtab__header {
-  text-align: center;
+.newtab__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Liturgical Hero */
+.newtab__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: center;
+  padding-bottom: 2.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
 }
 
 .newtab__date {
-  margin: 0;
+  margin: 0 0 0.45rem;
   color: var(--narthex-muted);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
 }
 
 .newtab__season {
-  margin: 0.45rem 0 0;
-  color: var(--narthex-muted);
-  font-size: 0.98rem;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.55rem;
+  margin: 0 0 0.85rem;
+  color: var(--narthex-accent);
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .newtab__swatch {
@@ -36,173 +48,381 @@
   width: 0.72rem;
   height: 0.72rem;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--narthex-text) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--narthex-fg) 30%, transparent);
+  flex-shrink: 0;
 }
 
 .newtab__obligation {
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
   border: 1px solid var(--narthex-accent);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--narthex-accent);
-  font-size: 0.85rem;
 }
 
 .newtab__title {
-  margin: 0.75rem 0 0;
-  color: var(--narthex-accent);
-  font-size: clamp(1.9rem, 4vw, 2.75rem);
-  font-weight: normal;
-  line-height: 1.2;
+  margin: 0;
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
 }
 
 .newtab__rank {
-  margin: 0.45rem 0 0;
+  margin: 0.55rem 0 0;
   color: var(--narthex-muted);
+  font-size: 1rem;
   font-style: italic;
-  font-size: 1.02rem;
 }
 
 .newtab__commemorations {
-  list-style: none;
-  margin: 0.85rem auto 0;
+  margin: 0.75rem 0 0;
   padding: 0;
-  max-width: 34rem;
-  color: var(--narthex-muted);
-  font-size: 0.96rem;
-}
-
-.newtab__commemorations li + li {
-  margin-top: 0.25rem;
-}
-
-.newtab__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.75rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
-}
-
-.newtab__card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.newtab__heading {
-  margin: 0;
-  font-size: 1.12rem;
-  font-weight: normal;
-  color: var(--narthex-muted);
-}
-
-.newtab__card-body {
-  margin: 0;
-}
-
-.newtab__primary-link {
-  font-size: 1.2rem;
-  text-underline-offset: 0.2em;
-}
-
-.newtab__primary-link:focus-visible,
-.newtab__hours-link:focus-visible,
-.newtab__settings-btn:focus-visible {
-  outline: 2px solid var(--narthex-accent);
-  outline-offset: 3px;
-  border-radius: 0.2rem;
-}
-
-.newtab__meta {
-  margin: 0.15rem 0 0;
-  color: var(--narthex-muted);
-  font-size: 0.92rem;
-}
-
-.newtab__rosary-title {
-  margin: 0;
-  font-size: 1.15rem;
-  color: var(--narthex-text);
-}
-
-.newtab__decades {
-  margin: 0.25rem 0 0;
-  padding-left: 1.3rem;
+  list-style: none;
   color: var(--narthex-muted);
   font-size: 0.94rem;
 }
 
-.newtab__decades li + li {
-  margin-top: 0.18rem;
+.newtab__commemorations li + li {
+  margin-top: 0.2rem;
 }
 
-.newtab__hours {
-  padding-top: 1.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
-}
-
-.newtab__hours-list {
-  list-style: none;
-  margin: 0.75rem 0 0;
-  padding: 0;
+.newtab__celebration-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem 1.25rem;
-}
-
-.newtab__hours-link {
-  text-underline-offset: 0.2em;
-}
-
-.newtab__massfinder {
-  padding-top: 1.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
-}
-
-.newtab__massfinder-row {
-  margin-top: 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-
-.newtab__action-btn {
-  padding: 0.35rem 0.85rem;
-  color: var(--narthex-accent);
-  background: transparent;
-  border: 1px solid var(--narthex-accent);
-  border-radius: 0.25rem;
-  cursor: pointer;
-}
-
-.newtab__action-btn:hover {
-  background: color-mix(in srgb, var(--narthex-accent) 12%, transparent);
-}
-
-.newtab__action-btn:focus-visible {
-  outline: 2px solid var(--narthex-accent);
-  outline-offset: 3px;
-}
-
-.newtab__action-btn:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.newtab__massfinder-note {
-  color: var(--narthex-muted);
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.85rem;
   font-size: 0.9rem;
 }
 
-.newtab__novenas {
+.newtab__art-figure {
+  margin: 0;
+}
+
+.newtab__art-img {
+  display: block;
+  width: 100%;
+  max-height: 20rem;
+  object-fit: cover;
+  border-radius: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+}
+
+.newtab__art-caption {
+  margin-top: 0.5rem;
+  color: var(--narthex-muted);
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* Quick Lookup Bar */
+.newtab__lookup {
+  margin-top: 1.75rem;
+}
+
+.newtab__lookup-form {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.newtab__lookup-input {
+  flex: 1 1 auto;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  font-size: 0.98rem;
+  color: var(--narthex-fg);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 40%, transparent);
+  border-radius: 0.35rem;
+}
+
+.newtab__lookup-input:focus {
+  outline: 2px solid var(--narthex-accent);
+  outline-offset: 1px;
+  border-color: var(--narthex-accent);
+}
+
+.newtab__lookup-result {
+  margin-top: 0.85rem;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--narthex-accent);
+  background: color-mix(in srgb, var(--narthex-accent) 6%, transparent);
+  border-radius: 0 0.35rem 0.35rem 0;
+}
+
+.newtab__lookup-result-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.newtab__lookup-result-actions {
+  display: flex;
+  gap: 0.85rem;
+  align-items: baseline;
+  font-size: 0.88rem;
+}
+
+.newtab__lookup-result-text {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Primary Editorial Grid */
+.newtab__editorial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.85rem;
+  align-items: start;
+}
+
+.newtab__column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.newtab__card {
+  padding: 1.4rem 1.55rem;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+  border-radius: 0.45rem;
+}
+
+.newtab__eyebrow {
+  margin: 0 0 0.45rem;
+  color: var(--narthex-accent);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.newtab__heading {
+  margin: 0 0 0.85rem;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--narthex-accent);
+}
+
+.newtab__meta {
+  margin: 0;
+  color: var(--narthex-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* Saint Card */
+.newtab__saint-name {
+  margin: 0 0 0.25rem;
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.newtab__saint-summary {
+  margin: 0.85rem 0 1.1rem;
+  line-height: 1.6;
+}
+
+.newtab__quote {
+  margin: 0 0 1.1rem;
+  padding: 0.85rem 1.1rem;
+  border-left: 2px solid var(--narthex-accent);
+  background: color-mix(in srgb, var(--narthex-muted) 7%, transparent);
+  border-radius: 0 0.3rem 0.3rem 0;
+}
+
+.newtab__quote p {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.newtab__quote-source {
+  margin-top: 0.45rem;
+  color: var(--narthex-muted);
+  font-size: 0.86rem;
+}
+
+.newtab__links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.92rem;
+}
+
+/* Daily Scripture */
+.newtab__verse {
+  margin: 0.25rem 0 0.65rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+/* Today's Liturgy */
+.newtab__liturgy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.newtab__liturgy-item + .newtab__liturgy-item {
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 18%, transparent);
+}
+
+.newtab__liturgy-item--mass {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.newtab__primary-link {
+  color: var(--narthex-fg);
+  font-size: 1.06rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--narthex-accent);
+  text-underline-offset: 0.2em;
+}
+
+.newtab__primary-link:hover,
+.newtab__inline-link:hover {
+  color: var(--narthex-accent);
+}
+
+.newtab__inline-link {
+  color: var(--narthex-fg);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--narthex-accent) 65%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+/* Collapsible Seasonal Prayer */
+.newtab__prayer {
+  padding: 1.05rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+  border-radius: 0.45rem;
+}
+
+.newtab__prayer-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--narthex-accent);
+}
+
+.newtab__prayer-body {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 18%, transparent);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.newtab__prayer-body p {
+  margin: 0 0 0.45rem;
+}
+
+.newtab__prayer-body p:last-child {
+  margin-top: 0.65rem;
+  margin-bottom: 0;
+}
+
+/* Buttons */
+.newtab__action-btn {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 0.94rem;
+  color: var(--narthex-accent);
+  background: transparent;
+  border: 1px solid var(--narthex-accent);
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.newtab__action-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--narthex-accent) 12%, transparent);
+}
+
+.newtab__action-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.newtab__text-btn {
+  padding: 0;
+  font: inherit;
+  color: var(--narthex-muted);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.newtab__text-btn:hover {
+  color: var(--narthex-fg);
+}
+
+/* Lower Sections: Upcoming Feasts & Active Novenas */
+.newtab__section {
+  margin-top: 2rem;
   padding-top: 1.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 22%, transparent);
+}
+
+.newtab__upcoming-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+
+.newtab__upcoming-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 20%, transparent);
+  border-radius: 0.35rem;
+}
+
+.newtab__upcoming-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.newtab__upcoming-date {
+  font-size: 0.84rem;
+  color: var(--narthex-muted);
+}
+
+.newtab__upcoming-name {
+  font-size: 0.96rem;
+  font-weight: 500;
+}
+
+.newtab__upcoming-grade {
+  font-size: 0.84rem;
+  color: var(--narthex-muted);
+  font-style: italic;
 }
 
 .newtab__novenas-list {
   list-style: none;
-  margin: 0.75rem 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -215,15 +435,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 25%, transparent);
+  border-radius: 0.35rem;
 }
 
 .newtab__novena-info {
   display: flex;
   flex-direction: column;
+  gap: 0.15rem;
 }
 
 .newtab__novena-title {
-  color: var(--narthex-text);
+  font-weight: 600;
 }
 
 .newtab__novena-sub {
@@ -231,38 +455,37 @@
   font-size: 0.9rem;
 }
 
+/* Footer */
 .newtab__footer {
-  margin-top: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 20%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  margin-top: 2.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 22%, transparent);
   color: var(--narthex-muted);
   font-size: 0.9rem;
 }
 
 .newtab__settings-btn {
-  padding: 0.25rem 0.65rem;
-  color: var(--narthex-muted);
+  padding: 0.35rem 0.85rem;
+  font: inherit;
+  color: var(--narthex-fg);
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--narthex-muted) 40%, transparent);
-  border-radius: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--narthex-muted) 45%, transparent);
+  border-radius: 0.3rem;
   cursor: pointer;
 }
 
 .newtab__settings-btn:hover {
-  color: var(--narthex-accent);
   border-color: var(--narthex-accent);
+  color: var(--narthex-accent);
 }
 
-@media (max-width: 38rem) {
-  .newtab {
-    padding: 2rem 1.25rem 1.5rem;
-  }
-
-  .newtab__grid {
+@media (max-width: 780px) {
+  .newtab__hero,
+  .newtab__editorial-grid {
     grid-template-columns: 1fr;
   }
 }

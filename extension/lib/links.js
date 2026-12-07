@@ -56,43 +56,121 @@ export function dailyReadingsLink(date = new Date(), nation = GENERAL_NATION) {
 }
 
 /**
- * Builds the Liturgy of the Hours links for `date` on Universalis.
+ * URL for DivineOffice.org, which provides today's Liturgy of the Hours with
+ * text and audio.
+ */
+export const DIVINE_OFFICE_URL = 'https://divineoffice.org/';
+
+/**
+ * Returns the canonical hour of the Liturgy of the Hours closest to the user's
+ * local time of day.
  *
  * @param {Date} [date=new Date()]
+ * @returns {{ id: string, name: string, latinName: string, url: string }}
+ */
+export function currentCanonicalHour(date = new Date()) {
+  const hour = date.getHours();
+  if (hour < 5) {
+    return {
+      id: 'readings',
+      name: 'Office of Readings',
+      latinName: 'Officium Lectionis',
+      url: DIVINE_OFFICE_URL,
+    };
+  }
+  if (hour < 10) {
+    return {
+      id: 'lauds',
+      name: 'Morning Prayer',
+      latinName: 'Lauds',
+      url: DIVINE_OFFICE_URL,
+    };
+  }
+  if (hour < 17) {
+    return {
+      id: 'daytime',
+      name: 'Daytime Prayer',
+      latinName: 'Sext',
+      url: DIVINE_OFFICE_URL,
+    };
+  }
+  if (hour < 21) {
+    return {
+      id: 'vespers',
+      name: 'Evening Prayer',
+      latinName: 'Vespers',
+      url: DIVINE_OFFICE_URL,
+    };
+  }
+  return {
+    id: 'compline',
+    name: 'Night Prayer',
+    latinName: 'Compline',
+    url: DIVINE_OFFICE_URL,
+  };
+}
+
+/**
+ * Builds the Liturgy of the Hours links pointing to DivineOffice.org.
+ *
  * @returns {Array<{ id: string, name: string, latinName: string, url: string }>}
  */
-export function liturgyOfTheHoursLinks(date = new Date()) {
-  const seg = universalisDateSegment(date);
+export function liturgyOfTheHoursLinks() {
   return [
     {
       id: 'readings',
       name: 'Office of Readings',
       latinName: 'Officium Lectionis',
-      url: `https://universalis.com/${seg}/readings.htm`,
+      url: DIVINE_OFFICE_URL,
     },
     {
       id: 'lauds',
       name: 'Morning Prayer',
       latinName: 'Lauds',
-      url: `https://universalis.com/${seg}/lauds.htm`,
+      url: DIVINE_OFFICE_URL,
     },
     {
-      id: 'sext',
-      name: 'Midday Prayer',
+      id: 'daytime',
+      name: 'Daytime Prayer',
       latinName: 'Sext',
-      url: `https://universalis.com/${seg}/sext.htm`,
+      url: DIVINE_OFFICE_URL,
     },
     {
       id: 'vespers',
       name: 'Evening Prayer',
       latinName: 'Vespers',
-      url: `https://universalis.com/${seg}/vespers.htm`,
+      url: DIVINE_OFFICE_URL,
     },
     {
       id: 'compline',
       name: 'Night Prayer',
       latinName: 'Compline',
-      url: `https://universalis.com/${seg}/compline.htm`,
+      url: DIVINE_OFFICE_URL,
+    },
+  ];
+}
+
+/**
+ * Builds reference links to read more about a saint or celebration on
+ * New Advent (Catholic Encyclopedia) and Wikipedia.
+ *
+ * @param {string} name
+ * @returns {Array<{ label: string, url: string }>}
+ */
+export function saintInfoLinks(name) {
+  const cleaned = typeof name === 'string' ? name.trim() : '';
+  if (!cleaned) {
+    return [];
+  }
+  const encoded = encodeURIComponent(cleaned);
+  return [
+    {
+      label: 'Catholic Encyclopedia',
+      url: `https://www.newadvent.org/search/results.htm?q=${encoded}`,
+    },
+    {
+      label: 'Wikipedia',
+      url: `https://en.wikipedia.org/w/index.php?search=${encoded}`,
     },
   ];
 }

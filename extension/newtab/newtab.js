@@ -1,16 +1,26 @@
-// New tab page: displays today's liturgical celebration, season, saint of the
-// day, Mass readings link, Rosary mysteries, and Liturgy of the Hours links.
+// New tab page: calm editorial companion displaying today's liturgy, seasonal
+// public-domain sacred art, Catholic quick lookup, saint of the day with
+// public-domain writings, daily Douay-Rheims verse, DivineOffice.org, Mass
+// finder, collapsible Angelus / Regina Caeli, upcoming feasts, and novenas.
 
+import { findBibleReferences } from '../lib/bible.js';
+import {
+  getDailyVerseRef,
+  getSeasonalArtwork,
+  getSeasonalPrayer,
+  getUpcomingFeasts,
+} from '../lib/devotions.js';
+import {
+  currentCanonicalHour,
+  dailyReadingsLink,
+  saintInfoLinks,
+  summarizeCelebrations,
+} from '../lib/links.js';
 import {
   calendarCacheKey,
   isCacheValidFor,
   resolveLiturgicalDay,
 } from '../lib/litcal.js';
-import {
-  dailyReadingsLink,
-  liturgyOfTheHoursLinks,
-  summarizeCelebrations,
-} from '../lib/links.js';
 import { liturgicalCycles } from '../lib/liturgical.js';
 import {
   MASSTIMES_HOME_URL,
@@ -23,10 +33,12 @@ import {
   normalizeNovenas,
   toggleNovenaDayPrayed,
 } from '../lib/novena.js';
+import { resolveOmniboxInput } from '../lib/omnibox.js';
 import {
   getPenitentialObservance,
   isHolyDayOfObligation,
 } from '../lib/reminders.js';
+import { getSaintOfTheDay } from '../lib/saints.js';
 import {
   DEFAULT_SETTINGS,
   formatNationLabel,
@@ -49,15 +61,45 @@ const seasonEl = document.getElementById('season');
 const celebrationEl = document.getElementById('celebration');
 const rankEl = document.getElementById('rank');
 const commemorationsEl = document.getElementById('commemorations');
+const celebrationLinksEl = document.getElementById('celebration-links');
+const seasonArtEl = document.getElementById('season-art');
+const seasonArtCaptionEl = document.getElementById('season-art-caption');
+
+const lookupForm = document.getElementById('lookup-form');
+const lookupInput = document.getElementById('lookup-input');
+const lookupResultEl = document.getElementById('lookup-result');
+const lookupResultRefEl = document.getElementById('lookup-result-ref');
+const lookupResultTextEl = document.getElementById('lookup-result-text');
+const lookupResultExternalEl = document.getElementById('lookup-result-external');
+const lookupResultCloseBtn = document.getElementById('lookup-result-close');
+
+const saintEyebrowEl = document.getElementById('saint-eyebrow');
+const saintHeadingEl = document.getElementById('saint-heading');
+const saintTitleEl = document.getElementById('saint-title');
+const saintSummaryEl = document.getElementById('saint-summary');
+const saintQuoteEl = document.getElementById('saint-quote');
+const saintWorkEl = document.getElementById('saint-work');
+const saintLinksEl = document.getElementById('saint-links');
+
+const dailyVerseTextEl = document.getElementById('daily-verse-text');
+const dailyVerseRefEl = document.getElementById('daily-verse-ref');
+
 const readingsLinkEl = document.getElementById('readings-link');
 const readingsMetaEl = document.getElementById('readings-meta');
-const rosaryNameEl = document.getElementById('rosary-name');
-const rosaryDecadesEl = document.getElementById('rosary-decades');
-const hoursListEl = document.getElementById('hours-list');
+const hoursCurrentLinkEl = document.getElementById('hours-current-link');
 const findMassBtn = document.getElementById('find-mass-btn');
 const massFinderNoteEl = document.getElementById('massfinder-note');
+
+const prayerTitleEl = document.getElementById('prayer-title');
+const prayerSubtitleEl = document.getElementById('prayer-subtitle');
+const prayerLinesEl = document.getElementById('prayer-lines');
+
+const upcomingSection = document.getElementById('upcoming-section');
+const upcomingListEl = document.getElementById('upcoming-list');
+
 const novenasSection = document.getElementById('novenas-section');
 const novenasListEl = document.getElementById('novenas-list');
+
 const calendarInfoEl = document.getElementById('calendar-info');
 const openSettingsBtn = document.getElementById('open-settings');
 
@@ -76,6 +118,54 @@ function applyPageAccent(themeColor) {
   const accent = getPageAccent(themeColor);
   const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
   root.style.setProperty('--narthex-accent', darkMode ? accent.dark : accent.light);
+}
+
+/**
+ * Appends external reference links into `container`.
+ *
+ * @param {HTMLElement} container
+ * @param {Array<{ label: string, url: string }>} links
+ * @param {string} [prefix]
+ */
+function appendReferenceLinks(container, links, prefix = '') {
+  if (prefix) {
+    const label = document.createElement('span');
+    label.className = 'newtab__meta';
+    label.textContent = prefix;
+    container.append(label);
+  }
+  for (const item of links) {
+    const a = document.createElement('a');
+    a.className = 'newtab__inline-link';
+    a.href = item.url;
+    a.rel = 'noopener noreferrer';
+    a.textContent = item.label;
+    container.append(a);
+  }
+}
+
+/**
+ * Renders the daily Scripture verse from the bundled Douay-Rheims Bible.
+ *
+ * @param {Date} now
+ */
+async function renderDailyVerse(now) {
+  const ref = getDailyVerseRef(now);
+  dailyVerseRefEl.textContent = ref.label;
+  try {
+    const passage = await browser.runtime.sendMessage({
+      type: 'lookup-bible',
+      ref,
+    });
+    if (passage && Array.isArray(passage.verses) && passage.verses.length > 0) {
+      const joined = passage.verses.map((v) => v.text).join(' ');
+      dailyVerseTextEl.textContent = `“${joined}”`;
+      return;
+    }
+  } catch {
+    // Fall back gracefully if the background script is still waking.
+  }
+  dailyVerseTextEl.textContent = `Read ${ref.label} in the Douay-Rheims Bible.`;
 }
 
 /**
@@ -108,7 +198,7 @@ async function render(now = new Date()) {
     day: 'numeric',
   });
 
-  // Season, color swatch, and optional Holy Day of Obligation badge.
+  // Season, color swatch, and Holy Day / penitential badges.
   seasonEl.replaceChildren();
   const swatch = document.createElement('span');
   swatch.className = 'newtab__swatch';
@@ -134,7 +224,7 @@ async function render(now = new Date()) {
     seasonEl.append(badge);
   }
 
-  // Primary celebration and secondary commemorations / saint of the day.
+  // Primary celebration and commemorations.
   const summary = summarizeCelebrations(day);
   celebrationEl.textContent = summary.primaryName;
 
@@ -159,33 +249,57 @@ async function render(now = new Date()) {
     commemorationsEl.hidden = true;
   }
 
+  // Seasonal public-domain sacred art.
+  const artwork = getSeasonalArtwork(day.season);
+  seasonArtEl.src = artwork.src;
+  seasonArtEl.alt = artwork.alt;
+  seasonArtCaptionEl.textContent = artwork.caption;
+
+  // Saint of the day + public-domain excerpt + info links.
+  const saintInfo = getSaintOfTheDay(now, day);
+  saintEyebrowEl.textContent = saintInfo.isTodayFeast
+    ? 'Saint of the day'
+    : 'From the treasury of the saints';
+  saintHeadingEl.textContent = saintInfo.profile.name;
+  saintTitleEl.textContent = saintInfo.profile.title;
+  saintSummaryEl.textContent = saintInfo.profile.summary;
+  saintQuoteEl.textContent = `“${saintInfo.profile.quote}”`;
+  saintWorkEl.textContent = `— ${saintInfo.profile.work}`;
+
+  saintLinksEl.replaceChildren();
+  appendReferenceLinks(saintLinksEl, saintInfo.links, 'Read more:');
+
+  // If today's liturgical celebration names a saint different from the featured
+  // profile, surface direct reference links for that liturgical saint in the header.
+  celebrationLinksEl.replaceChildren();
+  const extraLiturgicalSaints = saintInfo.liturgicalSaintNames.filter(
+    (name) => !saintInfo.profile.name.toLowerCase().includes(name.replace(/^(?:saints?|sts?\.)\s+/i, '').toLowerCase()),
+  );
+  if (extraLiturgicalSaints.length > 0) {
+    const first = extraLiturgicalSaints[0];
+    appendReferenceLinks(
+      celebrationLinksEl,
+      saintInfoLinks(first),
+      `${first}:`,
+    );
+    celebrationLinksEl.hidden = false;
+  } else {
+    celebrationLinksEl.hidden = true;
+  }
+
+  // Daily Scripture verse (Douay-Rheims).
+  await renderDailyVerse(now);
+
   // Daily Mass readings link.
   const readings = dailyReadingsLink(now, settings.nation);
   readingsLinkEl.href = readings.url;
   readingsLinkEl.textContent = `${readings.label} (${readings.source})`;
   readingsMetaEl.textContent = `Sunday Cycle ${day.sundayCycle} · Weekday Cycle ${day.weekdayCycle}`;
 
-  // Rosary mysteries of the day.
-  rosaryNameEl.textContent = day.rosary.name;
-  rosaryDecadesEl.replaceChildren();
-  for (const decade of day.rosary.decades) {
-    const li = document.createElement('li');
-    li.textContent = decade;
-    rosaryDecadesEl.append(li);
-  }
-
-  // Liturgy of the Hours links.
-  hoursListEl.replaceChildren();
-  for (const hour of liturgyOfTheHoursLinks(now)) {
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.className = 'newtab__hours-link';
-    a.href = hour.url;
-    a.rel = 'noopener noreferrer';
-    a.textContent = hour.name;
-    li.append(a);
-    hoursListEl.append(li);
-  }
+  // Liturgy of the Hours on DivineOffice.org.
+  const hour = currentCanonicalHour(now);
+  hoursCurrentLinkEl.href = hour.url;
+  hoursCurrentLinkEl.textContent = `${hour.name} (${hour.latinName})`;
 
   // Mass & confession finder note.
   const hasLocationPerm = await browser.permissions
@@ -196,15 +310,74 @@ async function render(now = new Date()) {
       ? 'Uses your approximate location on masstimes.org.'
       : 'Opens masstimes.org (enable approximate location in Settings for nearby results).';
 
+  // Collapsible seasonal prayer (Angelus / Regina Caeli).
+  const prayer = getSeasonalPrayer(day);
+  prayerTitleEl.textContent = prayer.title;
+  prayerSubtitleEl.textContent = prayer.subtitle;
+  prayerLinesEl.replaceChildren();
+  for (const line of prayer.lines) {
+    const p = document.createElement('p');
+    p.textContent = line;
+    prayerLinesEl.append(p);
+  }
+
+  // Upcoming feasts & holy days this week.
+  const upcoming = getUpcomingFeasts(now, cached, {
+    nation: settings.nation,
+    daysAhead: 7,
+  });
+  upcomingListEl.replaceChildren();
+  if (upcoming.length > 0) {
+    for (const item of upcoming) {
+      const li = document.createElement('li');
+      li.className = 'newtab__upcoming-item';
+
+      const dot = document.createElement('span');
+      dot.className = 'newtab__swatch';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.style.backgroundColor = PALETTES[item.color]?.colors.toolbar || '';
+
+      const body = document.createElement('div');
+      body.className = 'newtab__upcoming-body';
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'newtab__upcoming-date';
+      dateEl.textContent = item.date.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      });
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'newtab__upcoming-name';
+      nameEl.textContent = item.name;
+
+      body.append(dateEl, nameEl);
+
+      if (item.isHolyDay || item.gradeName) {
+        const gradeEl = document.createElement('span');
+        gradeEl.className = 'newtab__upcoming-grade';
+        gradeEl.textContent = item.isHolyDay
+          ? `${item.gradeName ? `${item.gradeName} · ` : ''}Holy Day of Obligation`
+          : item.gradeName;
+        body.append(gradeEl);
+      }
+
+      li.append(dot, body);
+      upcomingListEl.append(li);
+    }
+    upcomingSection.hidden = false;
+  } else {
+    upcomingSection.hidden = true;
+  }
+
   // Active novenas.
   await renderActiveNovenas(now);
 
   // Footer calendar label.
   const calendarLabel = formatNationLabel(settings.nation);
   calendarInfoEl.textContent =
-    day.source === 'offline'
-      ? `${calendarLabel} (offline)`
-      : calendarLabel;
+    day.source === 'offline' ? `${calendarLabel} (offline)` : calendarLabel;
 }
 
 /**
@@ -265,6 +438,45 @@ async function renderActiveNovenas(now) {
 
   novenasSection.hidden = false;
 }
+
+// Quick Catholic reference lookup bar.
+lookupForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const query = lookupInput.value.trim();
+  if (!query) {
+    return;
+  }
+
+  // If the query is a Bible reference, display the Douay-Rheims passage inline.
+  const matches = findBibleReferences(query);
+  if (matches.length > 0) {
+    try {
+      const passage = await browser.runtime.sendMessage({
+        type: 'lookup-bible',
+        ref: matches[0],
+      });
+      if (passage && Array.isArray(passage.verses) && passage.verses.length > 0) {
+        const resolved = resolveOmniboxInput(query);
+        lookupResultRefEl.textContent = `${passage.reference} (${passage.translation})`;
+        lookupResultTextEl.textContent = passage.verses
+          .map((v) => `${v.number} ${v.text}`)
+          .join(' ');
+        lookupResultExternalEl.href = resolved.url;
+        lookupResultEl.hidden = false;
+        return;
+      }
+    } catch {
+      // Fall through to external navigation.
+    }
+  }
+
+  const { url } = resolveOmniboxInput(query);
+  window.location.assign(url);
+});
+
+lookupResultCloseBtn.addEventListener('click', () => {
+  lookupResultEl.hidden = true;
+});
 
 /**
  * Reads a one-time approximate position from the browser Geolocation API.

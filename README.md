@@ -21,9 +21,13 @@ Firefox desktop 153 or later.
   solemnities, optional black for All Souls' Day, WCAG AA contrast on every
   color, and an off switch.
 - **Daily new tab page.** Displays today's celebration, liturgical season,
-  saint of the day, links to the day's readings (USCCB in the United States,
-  Universalis elsewhere), the Rosary mysteries for the day, Liturgy of the
-  Hours links, and any active novenas.
+  seasonal public-domain sacred art, a quick Catholic reference lookup bar
+  (with inline Douay-Rheims Bible passages), the saint of the day with a
+  public-domain excerpt from their writings and links to read more, a daily
+  Douay-Rheims Scripture verse, links to today's Mass readings (USCCB in the
+  United States, Universalis elsewhere) and the Liturgy of the Hours on
+  DivineOffice.org, a collapsible Angelus or Regina Caeli prayer, upcoming
+  feasts for the week, and active novenas.
 - **Mass and confession finder.** Opens nearby Mass and confession times on
   masstimes.org, with an optional, off-by-default setting to share your
   approximate location.
@@ -106,10 +110,14 @@ Calendar data for saints and celebrations comes from the
 [Liturgical Calendar API](https://github.com/Liturgical-Calendar/LiturgicalCalendarAPI)
 by Rev. John R. D'Orazio (Apache License 2.0).
 
-Bible hover passages use the public-domain Douay-Rheims Bible (1899 American
+Bible passages use the public-domain Douay-Rheims Bible (1899 American
 Edition / Challoner Revision), sourced from
 [yoarikso/douayrheimsbible](https://github.com/yoarikso/douayrheimsbible)
 (MIT License); see [extension/data/SOURCE.md](extension/data/SOURCE.md).
+
+Seasonal sacred art on the new tab page uses public-domain museum works from
+Wikimedia Commons (Fra Angelico, Gerard van Honthorst, Andrea Mantegna, and
+Caravaggio); see [extension/art/SOURCE.md](extension/art/SOURCE.md).
 
 ## License
 
