@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Narthex",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A Catholic companion for Firefox: liturgical theming, a daily new tab page, and prayer reminders.",
   "homepage_url": "https://github.com/chartung17/narthex",
   "icons": {
@@ -26,6 +26,9 @@
         "optional": ["locationInfo"]
       }
     }
+  },
+  "omnibox": {
+    "keyword": "nx"
   },
   "background": {
     "scripts": ["background/background.js"],

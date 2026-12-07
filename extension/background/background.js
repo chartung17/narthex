@@ -17,6 +17,10 @@ import {
 } from '../lib/litcal.js';
 import { liturgicalCycles } from '../lib/liturgical.js';
 import {
+  buildOmniboxSuggestions,
+  resolveOmniboxInput,
+} from '../lib/omnibox.js';
+import {
   DIVINE_MERCY_TIME,
   buildAngelusNotification,
   buildDailyNotices,
@@ -329,4 +333,23 @@ browser.runtime.onMessage.addListener((message) => {
     return applyCurrentTheme();
   }
   return undefined;
+});
+
+browser.omnibox.setDefaultSuggestion({
+  description: 'Narthex lookup: ccc 1234, jn 3:16, cic 1251, na <topic>, vat <topic>',
+});
+
+browser.omnibox.onInputChanged.addListener((text, suggest) => {
+  suggest(buildOmniboxSuggestions(text));
+});
+
+browser.omnibox.onInputEntered.addListener(async (text, disposition) => {
+  const { url } = resolveOmniboxInput(text);
+  if (disposition === 'newForegroundTab') {
+    await browser.tabs.create({ url });
+  } else if (disposition === 'newBackgroundTab') {
+    await browser.tabs.create({ url, active: false });
+  } else {
+    await browser.tabs.update({ url });
+  }
 });
