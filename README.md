@@ -15,7 +15,7 @@ ones before it.
 
 - [x] **0. Scaffolding.** Manifest V3 extension skeleton, placeholder new tab
   and settings pages, web-ext tooling, unit tests, CI, and project docs.
-- [ ] **1. Liturgical calendar engine.** Compute Easter, season boundaries,
+- [x] **1. Liturgical calendar engine.** Compute Easter, season boundaries,
   Sundays and default liturgical colors on the device, so the core works
   offline. Fetch the saints and celebrations for the user's nation from the
   [Liturgical Calendar API](https://litcal.johnromanodorazio.com) and cache

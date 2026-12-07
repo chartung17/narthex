@@ -7,9 +7,60 @@
 .options h1 {
   color: var(--narthex-accent);
   font-weight: normal;
+  margin-top: 0;
+}
+
+.options__section {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--narthex-muted) 30%, transparent);
+}
+
+.options__section h2 {
+  font-size: 1.2rem;
+  font-weight: normal;
+  margin: 0 0 1rem;
+}
+
+.options__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.options__label {
+  font-weight: 600;
+}
+
+.options__select {
+  max-width: 22rem;
+  padding: 0.45rem 0.6rem;
+  color: var(--narthex-text);
+  background: var(--narthex-bg);
+  border: 1px solid var(--narthex-muted);
+  border-radius: 0.25rem;
+}
+
+.options__select:focus-visible {
+  outline: 2px solid var(--narthex-accent);
+  outline-offset: 2px;
+}
+
+.options__hint {
+  margin: 0.25rem 0 0;
+  color: var(--narthex-muted);
+  font-size: 0.92rem;
+}
+
+.options__status {
+  min-height: 1.5em;
+  margin: 0.75rem 0 0;
+  color: var(--narthex-accent);
+  font-size: 0.92rem;
 }
 
 .options__version {
+  margin-top: 2rem;
   color: var(--narthex-muted);
   font-size: 0.9rem;
 }
