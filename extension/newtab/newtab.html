@@ -10,11 +10,43 @@
 </head>
 <body>
   <main class="newtab">
-    <p class="newtab__date" id="today"></p>
-    <h1 class="newtab__title">Narthex</h1>
-    <p class="newtab__note">
-      The saint of the day, readings and liturgical season will appear here.
-    </p>
+    <header class="newtab__header">
+      <p class="newtab__date" id="today"></p>
+      <p class="newtab__season" id="season"></p>
+      <h1 class="newtab__title" id="celebration"></h1>
+      <p class="newtab__rank" id="rank" hidden></p>
+      <ul class="newtab__commemorations" id="commemorations" hidden></ul>
+    </header>
+
+    <div class="newtab__grid">
+      <section class="newtab__card" aria-labelledby="readings-heading">
+        <h2 class="newtab__heading" id="readings-heading">Mass readings</h2>
+        <p class="newtab__card-body">
+          <a class="newtab__primary-link" id="readings-link" rel="noopener noreferrer"></a>
+        </p>
+        <p class="newtab__meta" id="readings-meta"></p>
+      </section>
+
+      <section class="newtab__card" aria-labelledby="rosary-heading">
+        <h2 class="newtab__heading" id="rosary-heading">Rosary</h2>
+        <p class="newtab__rosary-title" id="rosary-name"></p>
+        <ol class="newtab__decades" id="rosary-decades"></ol>
+      </section>
+    </div>
+
+    <section class="newtab__hours" aria-labelledby="hours-heading">
+      <h2 class="newtab__heading" id="hours-heading">Liturgy of the Hours</h2>
+      <nav aria-label="Liturgy of the Hours">
+        <ul class="newtab__hours-list" id="hours-list"></ul>
+      </nav>
+    </section>
+
+    <footer class="newtab__footer">
+      <span class="newtab__calendar-info" id="calendar-info"></span>
+      <button class="newtab__settings-btn" id="open-settings" type="button">
+        Settings
+      </button>
+    </footer>
   </main>
 </body>
 </html>
