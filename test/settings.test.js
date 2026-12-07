@@ -23,8 +23,26 @@ test('normalizeNation accepts valid ISO codes and falls back to GENERAL', () => 
 
 test('normalizeSettings merges defaults and sanitizes values', () => {
   assert.deepEqual(normalizeSettings(undefined), DEFAULT_SETTINGS);
-  assert.deepEqual(normalizeSettings({ nation: 'ca' }), { nation: 'CA' });
-  assert.deepEqual(normalizeSettings({ nation: 'invalid' }), { nation: GENERAL_NATION });
+  assert.deepEqual(normalizeSettings({ nation: 'ca', themeEnabled: false }), {
+    nation: 'CA',
+    themeEnabled: false,
+    goldOnSolemnities: false,
+    blackOnAllSouls: false,
+  });
+  assert.deepEqual(
+    normalizeSettings({
+      nation: 'invalid',
+      themeEnabled: 'yes',
+      goldOnSolemnities: true,
+      blackOnAllSouls: true,
+    }),
+    {
+      nation: GENERAL_NATION,
+      themeEnabled: true,
+      goldOnSolemnities: true,
+      blackOnAllSouls: true,
+    },
+  );
 });
 
 test('formatNationLabel returns readable labels', () => {

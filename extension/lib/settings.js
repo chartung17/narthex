@@ -20,10 +20,18 @@ export const FALLBACK_NATIONS = Object.freeze(['CA', 'HR', 'IT', 'NL', 'US']);
 /**
  * Default user settings.
  *
- * @type {Readonly<{ nation: string }>}
+ * @type {Readonly<{
+ *   nation: string,
+ *   themeEnabled: boolean,
+ *   goldOnSolemnities: boolean,
+ *   blackOnAllSouls: boolean,
+ * }>}
  */
 export const DEFAULT_SETTINGS = Object.freeze({
   nation: GENERAL_NATION,
+  themeEnabled: true,
+  goldOnSolemnities: false,
+  blackOnAllSouls: false,
 });
 
 /**
@@ -51,12 +59,29 @@ export function normalizeNation(value) {
  * Merges raw stored settings with defaults and validates each field.
  *
  * @param {Record<string, unknown> | null | undefined} [raw]
- * @returns {{ nation: string }}
+ * @returns {{
+ *   nation: string,
+ *   themeEnabled: boolean,
+ *   goldOnSolemnities: boolean,
+ *   blackOnAllSouls: boolean,
+ * }}
  */
 export function normalizeSettings(raw) {
   const source = raw && typeof raw === 'object' ? raw : {};
   return {
     nation: normalizeNation(source.nation),
+    themeEnabled:
+      typeof source.themeEnabled === 'boolean'
+        ? source.themeEnabled
+        : DEFAULT_SETTINGS.themeEnabled,
+    goldOnSolemnities:
+      typeof source.goldOnSolemnities === 'boolean'
+        ? source.goldOnSolemnities
+        : DEFAULT_SETTINGS.goldOnSolemnities,
+    blackOnAllSouls:
+      typeof source.blackOnAllSouls === 'boolean'
+        ? source.blackOnAllSouls
+        : DEFAULT_SETTINGS.blackOnAllSouls,
   };
 }
 
