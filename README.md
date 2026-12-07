@@ -28,7 +28,7 @@ ones before it.
   day, a link to the day's readings (USCCB in the United States, Universalis
   elsewhere), the Rosary mysteries of the day, and Liturgy of the Hours links.
   **First public release (v0.1).**
-- [ ] **4. Mass and confession finder.** Optional, opt-in use of your location
+- [x] **4. Mass and confession finder.** Optional, opt-in use of your location
   (rounded before use) to open nearby Mass and confession times on
   masstimes.org.
 - [ ] **5. Reminders and notices.** Angelus (Regina Caeli during Eastertide)
@@ -59,11 +59,17 @@ tracking.
 
 ## Privacy
 
-Narthex collects no personal data and has no analytics. Settings are stored in
-your browser. As features are added, anything that needs to send data off your
-device (such as your location for the Mass finder) will be off by default,
-explained when you turn it on, and declared in the extension's data-collection
-permissions.
+Narthex collects no personal data by default and has no analytics or telemetry.
+Settings are stored in your browser.
+
+The **Mass and confession finder** has an optional, off-by-default setting to
+use your approximate location (declared as an optional `locationInfo`
+data-collection permission and optional `geolocation` permission). If you turn
+it on and click **Find Mass & Confession**, Narthex reads your position once,
+rounds the latitude and longitude to two decimal places (about 1 km) before
+opening `masstimes.org`, and never stores your coordinates or sends them
+anywhere else. You can turn it off at any time in Narthex Settings or Firefox's
+`about:addons` page.
 
 ## Development
 

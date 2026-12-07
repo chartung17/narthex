@@ -13,6 +13,10 @@ import {
 } from '../lib/links.js';
 import { liturgicalCycles } from '../lib/liturgical.js';
 import {
+  MASSTIMES_HOME_URL,
+  buildMassTimesUrl,
+} from '../lib/massfinder.js';
+import {
   DEFAULT_SETTINGS,
   formatNationLabel,
   normalizeSettings,
@@ -24,6 +28,11 @@ import {
   resolveThemeColor,
 } from '../lib/theme.js';
 
+const LOCATION_PERMISSION = {
+  permissions: ['geolocation'],
+  data_collection: ['locationInfo'],
+};
+
 const todayEl = document.getElementById('today');
 const seasonEl = document.getElementById('season');
 const celebrationEl = document.getElementById('celebration');
@@ -34,6 +43,8 @@ const readingsMetaEl = document.getElementById('readings-meta');
 const rosaryNameEl = document.getElementById('rosary-name');
 const rosaryDecadesEl = document.getElementById('rosary-decades');
 const hoursListEl = document.getElementById('hours-list');
+const findMassBtn = document.getElementById('find-mass-btn');
+const massFinderNoteEl = document.getElementById('massfinder-note');
 const calendarInfoEl = document.getElementById('calendar-info');
 const openSettingsBtn = document.getElementById('open-settings');
 
@@ -154,6 +165,15 @@ async function render(now = new Date()) {
     hoursListEl.append(li);
   }
 
+  // Mass & confession finder note.
+  const hasLocationPerm = await browser.permissions
+    .contains(LOCATION_PERMISSION)
+    .catch(() => false);
+  massFinderNoteEl.textContent =
+    settings.massFinderLocation && hasLocationPerm
+      ? 'Uses your approximate location (rounded to ~1 km) on masstimes.org.'
+      : 'Opens masstimes.org (enable approximate location in Settings for nearby results).';
+
   // Footer calendar label.
   const calendarLabel = formatNationLabel(settings.nation);
   calendarInfoEl.textContent =
@@ -161,6 +181,61 @@ async function render(now = new Date()) {
       ? `${calendarLabel} (offline)`
       : calendarLabel;
 }
+
+/**
+ * Reads a one-time approximate position from the browser Geolocation API.
+ *
+ * @returns {Promise<{ latitude: number, longitude: number }>}
+ */
+function readApproximatePosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('Geolocation unavailable'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+        }),
+      (err) => reject(err),
+      {
+        enableHighAccuracy: false,
+        timeout: 10_000,
+        maximumAge: 300_000,
+      },
+    );
+  });
+}
+
+findMassBtn.addEventListener('click', async () => {
+  const stored = await browser.storage.sync.get(DEFAULT_SETTINGS);
+  const settings = normalizeSettings(stored);
+  const hasLocationPerm = await browser.permissions
+    .contains(LOCATION_PERMISSION)
+    .catch(() => false);
+
+  if (!settings.massFinderLocation || !hasLocationPerm) {
+    window.location.assign(MASSTIMES_HOME_URL);
+    return;
+  }
+
+  findMassBtn.disabled = true;
+  massFinderNoteEl.textContent = 'Finding approximate location…';
+
+  try {
+    const coords = await readApproximatePosition();
+    const url = buildMassTimesUrl(coords);
+    window.location.assign(url);
+  } catch (err) {
+    console.warn('Narthex: could not read location; opening masstimes.org directly.', err);
+    massFinderNoteEl.textContent = 'Location unavailable — opening masstimes.org.';
+    window.location.assign(MASSTIMES_HOME_URL);
+  } finally {
+    findMassBtn.disabled = false;
+  }
+});
 
 openSettingsBtn.addEventListener('click', () => {
   browser.runtime.openOptionsPage();

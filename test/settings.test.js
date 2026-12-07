@@ -28,6 +28,7 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
     themeEnabled: false,
     goldOnSolemnities: false,
     blackOnAllSouls: false,
+    massFinderLocation: false,
   });
   assert.deepEqual(
     normalizeSettings({
@@ -35,12 +36,14 @@ test('normalizeSettings merges defaults and sanitizes values', () => {
       themeEnabled: 'yes',
       goldOnSolemnities: true,
       blackOnAllSouls: true,
+      massFinderLocation: true,
     }),
     {
       nation: GENERAL_NATION,
       themeEnabled: true,
       goldOnSolemnities: true,
       blackOnAllSouls: true,
+      massFinderLocation: true,
     },
   );
 });

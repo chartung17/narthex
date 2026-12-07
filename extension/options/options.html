@@ -73,6 +73,31 @@
       <p class="options__preview" id="theme-preview" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="options__section" aria-labelledby="massfinder-heading">
+      <h2 id="massfinder-heading">Mass and confession finder</h2>
+
+      <div class="options__checks">
+        <label class="options__check">
+          <input
+            type="checkbox"
+            id="mass-finder-location"
+            name="massFinderLocation"
+          >
+          <span>
+            <strong>Use approximate location for nearby Mass and confession times</strong>
+            <span class="options__hint">
+              Off by default. When turned on, clicking “Find Mass &amp;
+              Confession” on the new tab page reads your location once, rounds
+              it to two decimal places (about 1 km), and opens masstimes.org.
+              Your location is never stored or sent anywhere else.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <p class="options__status" id="massfinder-status" role="status" aria-live="polite"></p>
+    </section>
+
     <p class="options__version" id="version"></p>
   </main>
 </body>
