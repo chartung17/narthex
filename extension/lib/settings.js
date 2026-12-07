@@ -80,6 +80,7 @@ export function normalizeTimeList(values) {
  *   divineMercyEnabled: boolean,
  *   fastingNoticesEnabled: boolean,
  *   holyDayNoticesEnabled: boolean,
+ *   bibleHoverEnabled: boolean,
  * }>}
  */
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -93,6 +94,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   divineMercyEnabled: false,
   fastingNoticesEnabled: false,
   holyDayNoticesEnabled: false,
+  bibleHoverEnabled: false,
 });
 
 /**
@@ -131,6 +133,7 @@ export function normalizeNation(value) {
  *   divineMercyEnabled: boolean,
  *   fastingNoticesEnabled: boolean,
  *   holyDayNoticesEnabled: boolean,
+ *   bibleHoverEnabled: boolean,
  * }}
  */
 export function normalizeSettings(raw) {
@@ -170,6 +173,10 @@ export function normalizeSettings(raw) {
       typeof source.holyDayNoticesEnabled === 'boolean'
         ? source.holyDayNoticesEnabled
         : DEFAULT_SETTINGS.holyDayNoticesEnabled,
+    bibleHoverEnabled:
+      typeof source.bibleHoverEnabled === 'boolean'
+        ? source.bibleHoverEnabled
+        : DEFAULT_SETTINGS.bibleHoverEnabled,
   };
 }
 
