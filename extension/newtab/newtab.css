@@ -1,6 +1,6 @@
 :root {
-  --narthex-overlay: rgba(250, 248, 245, 0.5);
-  --narthex-overlay-border: rgba(31, 28, 24, 0.16);
+  --narthex-overlay: rgba(255, 255, 255, 0.5);
+  --narthex-overlay-border: rgba(28, 28, 31, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -88,13 +88,13 @@
   width: 0.65rem;
   height: 0.65rem;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--narthex-fg) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--narthex-text) 35%, transparent);
   flex-shrink: 0;
 }
 
 .newtab__obligation {
   padding: 0.08rem 0.48rem;
-  border: 1px solid var(--narthex-accent);
+  border: 1px solid var(--narthex-accent-line);
   border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 500;
@@ -162,9 +162,9 @@
   padding: 0.42rem 0.75rem;
   font: inherit;
   font-size: 0.92rem;
-  color: var(--narthex-fg);
+  color: var(--narthex-text);
   background: var(--narthex-overlay);
-  border: 1px solid color-mix(in srgb, var(--narthex-fg) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--narthex-text) 28%, transparent);
   border-radius: 0.3rem;
 }
 
@@ -177,7 +177,7 @@
 .newtab__lookup-result {
   margin-top: 0.6rem;
   padding: 0.7rem 0.9rem;
-  border-left: 3px solid var(--narthex-accent);
+  border-left: 3px solid var(--narthex-accent-line);
   background: var(--narthex-overlay);
   border-radius: 0 0.3rem 0.3rem 0;
   font-size: 0.9rem;
@@ -256,8 +256,8 @@
 .newtab__quote {
   margin: 0 0 0.7rem;
   padding: 0.55rem 0.85rem;
-  border-left: 2px solid var(--narthex-accent);
-  background: color-mix(in srgb, var(--narthex-fg) 5%, transparent);
+  border-left: 2px solid var(--narthex-accent-line);
+  background: color-mix(in srgb, var(--narthex-text) 5%, transparent);
   border-radius: 0 0.25rem 0.25rem 0;
 }
 
@@ -310,11 +310,11 @@
 }
 
 .newtab__primary-link {
-  color: var(--narthex-fg);
+  color: var(--narthex-text);
   font-size: 0.98rem;
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: var(--narthex-accent);
+  text-decoration-color: var(--narthex-accent-line);
   text-underline-offset: 0.2em;
 }
 
@@ -324,9 +324,9 @@
 }
 
 .newtab__inline-link {
-  color: var(--narthex-fg);
+  color: var(--narthex-text);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--narthex-accent) 65%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--narthex-accent-line) 65%, transparent);
   text-underline-offset: 0.2em;
 }
 
@@ -379,13 +379,13 @@
   font-size: 0.88rem;
   color: var(--narthex-accent);
   background: transparent;
-  border: 1px solid var(--narthex-accent);
+  border: 1px solid var(--narthex-accent-line);
   border-radius: 0.3rem;
   cursor: pointer;
 }
 
 .newtab__action-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--narthex-accent) 14%, transparent);
+  background: color-mix(in srgb, var(--narthex-accent-line) 14%, transparent);
 }
 
 .newtab__action-btn:disabled {
@@ -404,7 +404,7 @@
 }
 
 .newtab__text-btn:hover {
-  color: var(--narthex-fg);
+  color: var(--narthex-text);
 }
 
 /* Lower Sections: Upcoming Feasts (single row at 1512px) & Active Novenas */
@@ -499,9 +499,9 @@
 .newtab__settings-btn {
   padding: 0.3rem 0.75rem;
   font: inherit;
-  color: var(--narthex-fg);
+  color: var(--narthex-text);
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--narthex-fg) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--narthex-text) 30%, transparent);
   border-radius: 0.3rem;
   cursor: pointer;
 }

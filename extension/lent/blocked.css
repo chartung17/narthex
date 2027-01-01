@@ -46,7 +46,7 @@
   padding: 0.6rem 1.1rem;
   font: inherit;
   font-size: 0.95rem;
-  color: var(--narthex-fg);
+  color: var(--narthex-text);
   background: transparent;
   border: 1px solid var(--narthex-border);
   border-radius: 6px;
@@ -58,7 +58,7 @@
 }
 
 .lent-blocked__btn--primary {
-  color: #ffffff;
+  color: var(--narthex-bg);
   background: var(--narthex-accent);
   border-color: var(--narthex-accent);
 }

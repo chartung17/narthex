@@ -49,7 +49,7 @@ export const THEME_COLOR_NAMES = Object.freeze({
 
 // Shared neutral hex codes.
 const PURE_WHITE = '#ffffff';
-const INK_DARK = '#1f1b16';
+const INK_DARK = '#1c1c1f';
 
 // Violet palette hex codes.
 const VIOLET_FRAME = '#3b2254';
@@ -63,16 +63,17 @@ const VIOLET_TEXT = '#f7f3fa';
 const VIOLET_PAGE_LIGHT = '#5b3380';
 const VIOLET_PAGE_DARK = '#d2b3f0';
 
-// White (ivory/parchment) palette hex codes.
-const WHITE_FRAME = '#e8e0d0';
-const WHITE_TOOLBAR = '#f7f3ea';
-const WHITE_POPUP = '#faf7f0';
-const WHITE_SEPARATOR = '#d4cab8';
-const WHITE_BORDER = '#c7bca8';
-const WHITE_HIGHLIGHT = '#e6dcc8';
-const WHITE_TAB_LINE = '#8a6829';
-const WHITE_ACCENT = '#7a5c2e';
-const WHITE_PAGE_DARK = '#e0c07c';
+// Bright gold for lines and borders on white. Too light for text on white:
+// any gold dark enough to pass WCAG AA there reads as brown, so text on white
+// and gold days is ink instead.
+const GOLD_LINE = '#d4af37';
+const GOLD_BRIGHT = '#f2cf63';
+
+// White palette hex codes.
+const WHITE_FIELD = '#f3f3f5';
+const WHITE_SEPARATOR = '#dedee2';
+const WHITE_BORDER = '#c9c9cf';
+const WHITE_HIGHLIGHT = '#ececef';
 
 // Red palette hex codes.
 const RED_FRAME = '#6e1820';
@@ -111,16 +112,11 @@ const ROSE_PAGE_LIGHT = '#8a3554';
 const ROSE_PAGE_DARK = '#eba7c0';
 
 // Gold palette hex codes.
-const GOLD_FRAME = '#594011';
-const GOLD_TOOLBAR = '#6e5017';
-const GOLD_FIELD = '#45310b';
-const GOLD_SEPARATOR = '#3b2908';
-const GOLD_BORDER = '#946e26';
-const GOLD_HIGHLIGHT = '#785719';
-const GOLD_ACCENT = '#f2d58a';
-const GOLD_TEXT = '#fdfaf2';
-const GOLD_PAGE_LIGHT = '#785612';
-const GOLD_PAGE_DARK = '#ebc871';
+const GOLD_FRAME = '#d4af37';
+const GOLD_TOOLBAR = '#ebcb5b';
+const GOLD_FIELD = '#fff6d6';
+const GOLD_SEPARATOR = '#bf9a26';
+const GOLD_HIGHLIGHT = '#f2d879';
 
 // Black palette hex codes.
 const BLACK_FRAME = '#18171a';
@@ -141,7 +137,7 @@ const BLACK_PAGE_LIGHT = '#3d3a42';
  *
  * @type {Readonly<Record<ThemeColor, Readonly<{
  *   colors: Readonly<Record<string, string>>,
- *   pageAccent: Readonly<{ light: string, dark: string }>,
+ *   pageAccent: Readonly<{ light: string, dark: string, lineLight: string, lineDark: string }>,
  * }>>>}
  */
 export const PALETTES = Object.freeze({
@@ -168,32 +164,42 @@ export const PALETTES = Object.freeze({
       icons: VIOLET_TEXT,
       icons_attention: VIOLET_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: VIOLET_PAGE_LIGHT, dark: VIOLET_PAGE_DARK }),
+    pageAccent: Object.freeze({
+      light: VIOLET_PAGE_LIGHT,
+      dark: VIOLET_PAGE_DARK,
+      lineLight: VIOLET_PAGE_LIGHT,
+      lineDark: VIOLET_PAGE_DARK,
+    }),
   }),
   [COLORS.WHITE]: Object.freeze({
     colors: Object.freeze({
-      frame: WHITE_FRAME,
+      frame: PURE_WHITE,
       tab_background_text: INK_DARK,
-      toolbar: WHITE_TOOLBAR,
+      toolbar: PURE_WHITE,
       toolbar_text: INK_DARK,
-      tab_selected: WHITE_TOOLBAR,
+      tab_selected: PURE_WHITE,
       tab_text: INK_DARK,
-      tab_line: WHITE_TAB_LINE,
-      toolbar_field: PURE_WHITE,
+      tab_line: GOLD_LINE,
+      toolbar_field: WHITE_FIELD,
       toolbar_field_text: INK_DARK,
       toolbar_field_border: WHITE_BORDER,
-      toolbar_field_border_focus: WHITE_ACCENT,
+      toolbar_field_border_focus: GOLD_LINE,
       toolbar_top_separator: WHITE_SEPARATOR,
       toolbar_bottom_separator: WHITE_SEPARATOR,
-      popup: WHITE_POPUP,
+      popup: PURE_WHITE,
       popup_text: INK_DARK,
       popup_border: WHITE_BORDER,
       popup_highlight: WHITE_HIGHLIGHT,
       popup_highlight_text: INK_DARK,
       icons: INK_DARK,
-      icons_attention: WHITE_ACCENT,
+      icons_attention: GOLD_LINE,
     }),
-    pageAccent: Object.freeze({ light: WHITE_ACCENT, dark: WHITE_PAGE_DARK }),
+    pageAccent: Object.freeze({
+      light: INK_DARK,
+      dark: GOLD_BRIGHT,
+      lineLight: GOLD_LINE,
+      lineDark: GOLD_BRIGHT,
+    }),
   }),
   [COLORS.RED]: Object.freeze({
     colors: Object.freeze({
@@ -218,7 +224,12 @@ export const PALETTES = Object.freeze({
       icons: RED_TEXT,
       icons_attention: RED_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: RED_PAGE_LIGHT, dark: RED_PAGE_DARK }),
+    pageAccent: Object.freeze({
+      light: RED_PAGE_LIGHT,
+      dark: RED_PAGE_DARK,
+      lineLight: RED_PAGE_LIGHT,
+      lineDark: RED_PAGE_DARK,
+    }),
   }),
   [COLORS.GREEN]: Object.freeze({
     colors: Object.freeze({
@@ -243,7 +254,12 @@ export const PALETTES = Object.freeze({
       icons: GREEN_TEXT,
       icons_attention: GREEN_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: GREEN_PAGE_LIGHT, dark: GREEN_PAGE_DARK }),
+    pageAccent: Object.freeze({
+      light: GREEN_PAGE_LIGHT,
+      dark: GREEN_PAGE_DARK,
+      lineLight: GREEN_PAGE_LIGHT,
+      lineDark: GREEN_PAGE_DARK,
+    }),
   }),
   [COLORS.ROSE]: Object.freeze({
     colors: Object.freeze({
@@ -268,32 +284,42 @@ export const PALETTES = Object.freeze({
       icons: ROSE_TEXT,
       icons_attention: ROSE_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: ROSE_PAGE_LIGHT, dark: ROSE_PAGE_DARK }),
+    pageAccent: Object.freeze({
+      light: ROSE_PAGE_LIGHT,
+      dark: ROSE_PAGE_DARK,
+      lineLight: ROSE_PAGE_LIGHT,
+      lineDark: ROSE_PAGE_DARK,
+    }),
   }),
   [COLORS.GOLD]: Object.freeze({
     colors: Object.freeze({
       frame: GOLD_FRAME,
-      tab_background_text: GOLD_TEXT,
+      tab_background_text: INK_DARK,
       toolbar: GOLD_TOOLBAR,
-      toolbar_text: GOLD_TEXT,
+      toolbar_text: INK_DARK,
       tab_selected: GOLD_TOOLBAR,
-      tab_text: GOLD_TEXT,
-      tab_line: GOLD_ACCENT,
+      tab_text: INK_DARK,
+      tab_line: PURE_WHITE,
       toolbar_field: GOLD_FIELD,
-      toolbar_field_text: GOLD_TEXT,
-      toolbar_field_border: GOLD_BORDER,
-      toolbar_field_border_focus: GOLD_ACCENT,
+      toolbar_field_text: INK_DARK,
+      toolbar_field_border: GOLD_SEPARATOR,
+      toolbar_field_border_focus: INK_DARK,
       toolbar_top_separator: GOLD_SEPARATOR,
       toolbar_bottom_separator: GOLD_SEPARATOR,
       popup: GOLD_FIELD,
-      popup_text: GOLD_TEXT,
-      popup_border: GOLD_BORDER,
+      popup_text: INK_DARK,
+      popup_border: GOLD_SEPARATOR,
       popup_highlight: GOLD_HIGHLIGHT,
-      popup_highlight_text: PURE_WHITE,
-      icons: GOLD_TEXT,
-      icons_attention: GOLD_ACCENT,
+      popup_highlight_text: INK_DARK,
+      icons: INK_DARK,
+      icons_attention: INK_DARK,
     }),
-    pageAccent: Object.freeze({ light: GOLD_PAGE_LIGHT, dark: GOLD_PAGE_DARK }),
+    pageAccent: Object.freeze({
+      light: INK_DARK,
+      dark: GOLD_BRIGHT,
+      lineLight: GOLD_LINE,
+      lineDark: GOLD_BRIGHT,
+    }),
   }),
   [COLORS.BLACK]: Object.freeze({
     colors: Object.freeze({
@@ -318,7 +344,12 @@ export const PALETTES = Object.freeze({
       icons: BLACK_TEXT,
       icons_attention: BLACK_ACCENT,
     }),
-    pageAccent: Object.freeze({ light: BLACK_PAGE_LIGHT, dark: BLACK_ACCENT }),
+    pageAccent: Object.freeze({
+      light: BLACK_PAGE_LIGHT,
+      dark: BLACK_ACCENT,
+      lineLight: BLACK_PAGE_LIGHT,
+      lineDark: BLACK_ACCENT,
+    }),
   }),
 });
 
@@ -401,10 +432,12 @@ export function buildFirefoxTheme(color) {
 }
 
 /**
- * Returns the light and dark extension-page accent colors for `color`.
+ * Returns the light and dark extension-page accent colors for `color`: `light`
+ * and `dark` are for text; `lineLight` and `lineDark` are for decorative lines
+ * and borders only, and may be too light for text.
  *
  * @param {ThemeColor} color
- * @returns {{ light: string, dark: string }}
+ * @returns {{ light: string, dark: string, lineLight: string, lineDark: string }}
  */
 export function getPageAccent(color) {
   const palette = Object.hasOwn(PALETTES, color) ? PALETTES[color] : PALETTES[COLORS.GREEN];

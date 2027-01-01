@@ -116,7 +116,7 @@ const calendarInfoEl = document.getElementById('calendar-info');
 const openSettingsBtn = document.getElementById('open-settings');
 
 /**
- * Updates `--narthex-accent` on the page root to match the active liturgical
+ * Updates the accent variables on the page root to match the active liturgical
  * color in light or dark mode (or restores the default when theming is off).
  *
  * @param {import('../lib/theme.js').ThemeColor | null} themeColor
@@ -125,11 +125,16 @@ function applyPageAccent(themeColor) {
   const root = document.documentElement;
   if (!themeColor || !Object.hasOwn(PALETTES, themeColor)) {
     root.style.removeProperty('--narthex-accent');
+    root.style.removeProperty('--narthex-accent-line');
     return;
   }
   const accent = getPageAccent(themeColor);
   const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
   root.style.setProperty('--narthex-accent', darkMode ? accent.dark : accent.light);
+  root.style.setProperty(
+    '--narthex-accent-line',
+    darkMode ? accent.lineDark : accent.lineLight,
+  );
 }
 
 /**

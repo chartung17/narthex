@@ -70,7 +70,7 @@
 
 .options__check input {
   margin-top: 0.28rem;
-  accent-color: var(--narthex-accent);
+  accent-color: var(--narthex-accent-line);
 }
 
 .options__check--sub {
@@ -173,13 +173,13 @@
   padding: 0.35rem 0.85rem;
   color: var(--narthex-accent);
   background: transparent;
-  border: 1px solid var(--narthex-accent);
+  border: 1px solid var(--narthex-accent-line);
   border-radius: 0.25rem;
   cursor: pointer;
 }
 
 .options__btn:hover {
-  background: color-mix(in srgb, var(--narthex-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--narthex-accent-line) 12%, transparent);
 }
 
 .options__btn--muted {

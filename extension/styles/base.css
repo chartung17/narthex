@@ -2,11 +2,14 @@
 
 :root {
   color-scheme: light dark;
-  /* The accent will follow the day's liturgical color once Phase 2 lands. */
-  --narthex-accent: #7a5c2e;
-  --narthex-bg: #faf7f0;
-  --narthex-text: #1f1b16;
-  --narthex-muted: #5c554b;
+  /* Defaults; pages override both accents with the day's liturgical color.
+     --narthex-accent is for text, --narthex-accent-line for decorative lines
+     and borders only (bright gold is too light for text on white). */
+  --narthex-accent: #1c1c1f;
+  --narthex-accent-line: #d4af37;
+  --narthex-bg: #ffffff;
+  --narthex-text: #1c1c1f;
+  --narthex-muted: #55555b;
   /* System fonts only, so no font files ship with the extension:
      Iowan Old Style (macOS), Palatino Linotype (Windows),
      URW Palladio L / P052 (Linux, with Ghostscript fonts). */
@@ -17,7 +20,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --narthex-accent: #d9b77a;
+    --narthex-accent: #f2cf63;
+    --narthex-accent-line: #f2cf63;
     --narthex-bg: #1c1a17;
     --narthex-text: #f1ece2;
     --narthex-muted: #b5ad9f;
@@ -40,4 +44,5 @@ textarea {
 
 a {
   color: var(--narthex-accent);
+  text-decoration-color: var(--narthex-accent-line);
 }
