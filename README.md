@@ -5,8 +5,8 @@ church, the space you pass through on the way in. It colors your browser to
 match the liturgical season, puts the day's saint and readings on your new tab
 page, and helps you keep a rhythm of prayer while you work.
 
-**Status:** early development. Not yet available on addons.mozilla.org.
-Firefox desktop 153 or later.
+**Install:** [Narthex on addons.mozilla.org](https://addons.mozilla.org/firefox/addon/narthex/).
+Requires Firefox desktop 153 or later. Narthex is in early development.
 
 ## Features
 
