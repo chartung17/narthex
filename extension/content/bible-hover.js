@@ -71,9 +71,9 @@
         overflow-y: auto;
         padding: 0.85rem 1rem;
         border-radius: 0.35rem;
-        border: 1px solid #c7bca8;
-        background: #faf7f0;
-        color: #1f1b16;
+        border: 1px solid #c9c9cf;
+        background: #ffffff;
+        color: #1c1c1f;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
         font-family: 'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif;
         font-size: 0.95rem;
@@ -90,15 +90,15 @@
         gap: 0.75rem;
         margin-bottom: 0.45rem;
         padding-bottom: 0.35rem;
-        border-bottom: 1px solid rgba(92, 85, 75, 0.25);
+        border-bottom: 1px solid #d4af37;
       }
       .ref {
-        color: #7a5c2e;
+        color: #1c1c1f;
         font-size: 1.02rem;
         font-weight: 600;
       }
       .trans {
-        color: #5c554b;
+        color: #55555b;
         font-size: 0.8rem;
       }
       .verses {
@@ -110,7 +110,7 @@
         margin-top: 0.3rem;
       }
       .num {
-        color: #7a5c2e;
+        color: #1c1c1f;
         font-size: 0.8rem;
         font-weight: 600;
         vertical-align: super;
@@ -118,7 +118,7 @@
       }
       .truncated {
         margin: 0.45rem 0 0;
-        color: #5c554b;
+        color: #55555b;
         font-size: 0.82rem;
         font-style: italic;
       }
@@ -130,7 +130,7 @@
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
         }
         .ref, .num {
-          color: #d9b77a;
+          color: #f2cf63;
         }
         .trans, .truncated {
           color: #b5ad9f;

@@ -77,7 +77,7 @@ const { version } = browser.runtime.getManifest();
 versionEl.textContent = `Version ${version}`;
 
 /**
- * Updates the page's `--narthex-accent` CSS custom property to match the
+ * Updates the page's accent CSS custom properties to match the
  * active liturgical color (or restores the default accent when theming is off).
  *
  * @param {string | null} themeColor
@@ -86,11 +86,16 @@ function applyPageAccent(themeColor) {
   const root = document.documentElement;
   if (!themeColor || !Object.hasOwn(PALETTES, themeColor)) {
     root.style.removeProperty('--narthex-accent');
+    root.style.removeProperty('--narthex-accent-line');
     return;
   }
   const accent = getPageAccent(/** @type {import('../lib/theme.js').ThemeColor} */ (themeColor));
   const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
   root.style.setProperty('--narthex-accent', darkMode ? accent.dark : accent.light);
+  root.style.setProperty(
+    '--narthex-accent-line',
+    darkMode ? accent.lineDark : accent.lineLight,
+  );
 }
 
 /**

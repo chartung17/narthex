@@ -13,7 +13,7 @@ import {
   resolveThemeColor,
 } from '../extension/lib/theme.js';
 
-const LIGHT_PAGE_BG = '#faf7f0';
+const LIGHT_PAGE_BG = '#ffffff';
 const DARK_PAGE_BG = '#1c1a17';
 
 test('resolveThemeColor returns null when theming is disabled', () => {
@@ -111,6 +111,25 @@ test('every liturgical theme palette meets WCAG AA (>= 4.5:1) contrast on all su
         `${color} (${label}: ${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 must be >= 4.5:1`,
       );
     }
+  }
+});
+
+test('white theme surfaces are pure white and gold surfaces are bright', () => {
+  const white = PALETTES.white.colors;
+  for (const key of ['frame', 'toolbar', 'tab_selected', 'popup']) {
+    assert.equal(white[key], '#ffffff', key);
+  }
+  // A gold dark enough to need light text reads as brown.
+  const gold = PALETTES.gold.colors;
+  for (const key of ['frame', 'toolbar', 'tab_selected', 'popup']) {
+    assert.ok(contrastRatio(gold[key], '#000000') > 9, `gold ${key} is bright`);
+  }
+});
+
+test('rose surfaces are light pink, clearly distinct from red', () => {
+  const rose = PALETTES.rose.colors;
+  for (const key of ['frame', 'toolbar', 'tab_selected', 'popup']) {
+    assert.ok(contrastRatio(rose[key], '#000000') > 9, `rose ${key} is light`);
   }
 });
 
