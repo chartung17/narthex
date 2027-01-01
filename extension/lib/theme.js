@@ -99,17 +99,16 @@ const GREEN_TEXT = '#f2f7f4';
 const GREEN_PAGE_LIGHT = '#1f593b';
 const GREEN_PAGE_DARK = '#8dd4ab';
 
-// Rose palette hex codes.
-const ROSE_FRAME = '#752e48';
-const ROSE_TOOLBAR = '#8a3957';
-const ROSE_FIELD = '#5c2137';
-const ROSE_SEPARATOR = '#4d1a2d';
-const ROSE_BORDER = '#ad5374';
-const ROSE_HIGHLIGHT = '#8f3d5b';
-const ROSE_ACCENT = '#f7c8d9';
-const ROSE_TEXT = '#fdf5f8';
-const ROSE_PAGE_LIGHT = '#8a3554';
-const ROSE_PAGE_DARK = '#eba7c0';
+// Rose palette hex codes. Light surfaces with dark text, like gold: a rose
+// dark enough for light text reads as burgundy, too close to red.
+const ROSE_FRAME = '#e79ab4';
+const ROSE_TOOLBAR = '#f3bfcf';
+const ROSE_FIELD = '#fff0f5';
+const ROSE_SEPARATOR = '#d27f9c';
+const ROSE_HIGHLIGHT = '#f7d0dc';
+const ROSE_PAGE_LIGHT = '#b5305f';
+const ROSE_PAGE_DARK = '#f5a9c4';
+const ROSE_LINE = '#e07a9b';
 
 // Gold palette hex codes.
 const GOLD_FRAME = '#d4af37';
@@ -264,30 +263,30 @@ export const PALETTES = Object.freeze({
   [COLORS.ROSE]: Object.freeze({
     colors: Object.freeze({
       frame: ROSE_FRAME,
-      tab_background_text: ROSE_TEXT,
+      tab_background_text: INK_DARK,
       toolbar: ROSE_TOOLBAR,
-      toolbar_text: ROSE_TEXT,
+      toolbar_text: INK_DARK,
       tab_selected: ROSE_TOOLBAR,
-      tab_text: ROSE_TEXT,
-      tab_line: ROSE_ACCENT,
+      tab_text: INK_DARK,
+      tab_line: PURE_WHITE,
       toolbar_field: ROSE_FIELD,
-      toolbar_field_text: ROSE_TEXT,
-      toolbar_field_border: ROSE_BORDER,
-      toolbar_field_border_focus: ROSE_ACCENT,
+      toolbar_field_text: INK_DARK,
+      toolbar_field_border: ROSE_SEPARATOR,
+      toolbar_field_border_focus: INK_DARK,
       toolbar_top_separator: ROSE_SEPARATOR,
       toolbar_bottom_separator: ROSE_SEPARATOR,
       popup: ROSE_FIELD,
-      popup_text: ROSE_TEXT,
-      popup_border: ROSE_BORDER,
+      popup_text: INK_DARK,
+      popup_border: ROSE_SEPARATOR,
       popup_highlight: ROSE_HIGHLIGHT,
-      popup_highlight_text: PURE_WHITE,
-      icons: ROSE_TEXT,
-      icons_attention: ROSE_ACCENT,
+      popup_highlight_text: INK_DARK,
+      icons: INK_DARK,
+      icons_attention: INK_DARK,
     }),
     pageAccent: Object.freeze({
       light: ROSE_PAGE_LIGHT,
       dark: ROSE_PAGE_DARK,
-      lineLight: ROSE_PAGE_LIGHT,
+      lineLight: ROSE_LINE,
       lineDark: ROSE_PAGE_DARK,
     }),
   }),

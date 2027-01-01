@@ -126,6 +126,13 @@ test('white theme surfaces are pure white and gold surfaces are bright', () => {
   }
 });
 
+test('rose surfaces are light pink, clearly distinct from red', () => {
+  const rose = PALETTES.rose.colors;
+  for (const key of ['frame', 'toolbar', 'tab_selected', 'popup']) {
+    assert.ok(contrastRatio(rose[key], '#000000') > 9, `rose ${key} is light`);
+  }
+});
+
 test('contrastRatio computes known WCAG values and rejects invalid hex', () => {
   assert.equal(Math.round(contrastRatio('#000000', '#ffffff')), 21);
   assert.equal(contrastRatio('#123456', '#123456'), 1);
